@@ -3,7 +3,7 @@ const scenes = {
   morning: { room: 'morning', said: 'Good morning', reply: 'Curtains open, lights off. It’s a bright one today.', lights: 'Off', curtains: 'Open', ac: 'Off', door: 'Locked' },
   evening: { room: 'evening', said: 'Good evening', reply: 'Warm lights on, curtains open. Welcome home.', lights: 'Warm, 60%', curtains: 'Open', ac: '24°', door: 'Locked' },
   movie: { room: 'movie', said: 'Movie time', reply: 'Curtains closed, lights low. Enjoy the film.', lights: 'Glow, 10%', curtains: 'Closed', ac: '23°', door: 'Locked' },
-  night: { room: 'movie', said: 'Good night', reply: 'Lights off, doors locked. Sleep well.', lights: 'Off', curtains: 'Closed', ac: '26°, quiet', door: 'Locked' },
+  night: { room: 'night', said: 'Good night', reply: 'Lights off, doors locked. Sleep well.', lights: 'Off', curtains: 'Closed', ac: '26°, quiet', door: 'Locked' },
 }
 const words = [[/morning|wake|open.*curtain|sun/i, 'morning'], [/movie|film|cinema|close.*curtain|tv/i, 'movie'], [/night|sleep|lights? off|turn off/i, 'night'], [/evening|home|lights? on|turn on|warm/i, 'evening']]
 export function hero(el) {

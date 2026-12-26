@@ -34,7 +34,7 @@ export const pages = [
 body: (r) => `
 <section class="hero" data-hero data-scene="evening">
   <div class="rooms-bg">
-    ${['evening', 'morning', 'movie'].map((s) => `<picture data-room="${s}"${s === 'evening' ? ' class="on"' : ''}><source media="(max-width:760px)" ${s === 'evening' ? 'srcset' : 'data-srcset'}="${r}assets/images/rooms/living-${s}-mobile.webp"><img ${s === 'evening' ? 'src' : 'data-src'}="${r}assets/images/rooms/living-${s}.webp" alt="${s === 'evening' ? 'Living room with warm evening lighting' : ''}" ${s === 'evening' ? 'fetchpriority="high"' : ''}></picture>`).join('')}
+    ${['evening', 'morning', 'movie', 'night'].map((s) => `<picture data-room="${s}"${s === 'evening' ? ' class="on"' : ''}><source media="(max-width:760px)" ${s === 'evening' ? 'srcset' : 'data-srcset'}="${r}assets/images/rooms/living-${s}-mobile.webp"><img ${s === 'evening' ? 'src' : 'data-src'}="${r}assets/images/rooms/living-${s}.webp" alt="${s === 'evening' ? 'Living room with warm evening lighting' : ''}" ${s === 'evening' ? 'fetchpriority="high"' : ''}></picture>`).join('')}
   </div>
   <div class="wrap hero-in">
     <div class="hero-copy">
@@ -126,7 +126,7 @@ ${cta(r, 'Start with one room', 'Or start with a question. Either way, the first
 faq: voiceFaq,
 body: (r) => `
 <section class="voice-hero"><div class="wrap">${loop('big')}<h1>A home that gets what you mean</h1><p>No menus and no hunting for the right switch. You talk, an AI assistant works out what you want, and the house we wired makes it happen.</p></div></section>
-<section class="day" data-day><div class="day-stage"><div class="day-pic">${['morning', 'evening', 'movie'].map((s) => `<img data-room="${s}" src="${r}assets/images/rooms/living-${s}.webp" alt="" loading="lazy" decoding="async"${s === 'morning' ? ' class="on"' : ''}>`).join('')}<time data-clock>6:30 am</time></div></div>
+<section class="day" data-day><div class="day-stage"><div class="day-pic">${['morning', 'evening', 'movie', 'night'].map((s) => `<img data-room="${s}" src="${r}assets/images/rooms/living-${s}.webp" alt="" loading="lazy" decoding="async"${s === 'morning' ? ' class="on"' : ''}>`).join('')}<time data-clock>6:30 am</time></div></div>
 <div class="day-steps wrap"><h2>One day, in your own words</h2>${[
   ['6:30 am', 'morning', '', 'Good morning', 'Curtains open slowly, the water heater is already warm and the kitchen light comes on.'],
   ['9:10 am', 'morning', 'dim', 'I’m leaving', 'Lights, fans and AC go off. The door locks, the cameras start watching and you get a note if a window is open.'],
@@ -134,7 +134,7 @@ body: (r) => `
   ['4:20 pm', 'morning', '', 'Fill the tank', 'The pump starts, and it stops by itself when the tank is full.'],
   ['6:45 pm', 'evening', '', 'I’m home', 'Your fingerprint opens the door. Warm lights and the AC are on before your shoes are off.'],
   ['9:00 pm', 'movie', '', 'Movie time', 'Curtains close, the lights sink to a low glow and the TV turns on.'],
-  ['11:15 pm', 'movie', 'night', 'Good night', 'Everything goes dark except a soft path to the bathroom. Doors locked, gas checked.'],
+  ['11:15 pm', 'night', '', 'Good night', 'Everything goes dark except a soft path to the bathroom. Doors locked, gas checked.'],
 ].map(([t, s, f, q, a]) => `<article data-room="${s}" data-filter="${f}" data-time="${t}"><time>${t}</time><q>${q}</q><p>${a}</p></article>`).join('')}</div></section>
 <section class="wrap band"><div class="head"><h2>What the AI does, and what it does not</h2><p>We put AI where it saves you effort. The basics stay simple and stay yours.</p></div>
 <div class="does"><div><h3>The AI handles</h3><ul><li><strong>Understanding speech.</strong> “It’s too bright in here” can be enough to dim the lights, once we have set up the scene.</li><li><strong>Recognising people.</strong> Selected locks know a face, a palm or a fingerprint. Doorbells can filter out passing movement.</li><li><strong>Reading the room.</strong> Presence sensors know someone is still reading on the sofa, so the lights stay on.</li></ul></div>
