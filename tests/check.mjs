@@ -119,6 +119,27 @@ const checks = {
       for (let i = 0; i < total; i++) { const b = page.locator('[data-svc]').nth(i), id = await b.getAttribute('data-svc'); await b.click(); t.ok(await page.locator('[data-dev].on').count() > 0, `${id} lights up in the house`) }
     }))
     const calm = await open(t, { ...DESKTOP, reducedMotion: 'reduce' }); await calm.click('[data-cmd=night]'); t.ok(await calm.locator('[data-r=lights]').textContent() === 'Off', 'works with reduced motion')
+    // while scrolling, nothing pinned in one section may cover the text of another
+    await Promise.all([[390, 844], [820, 1180], [1440, 900], [2560, 1440]].map(async ([width, height]) => {
+      const page = await open(t, { viewport: { width, height }, reducedMotion: 'reduce' })
+      for (const p of PAGES) {
+        await page.goto(BASE + p)
+        const hits = await page.evaluate(async () => {
+          const bad = new Set(), text = [...document.querySelectorAll('main :is(h1,h2,h3,p,li,td,th,dt,dd,summary,figcaption,blockquote)')]
+          for (let y = 0; y < document.documentElement.scrollHeight - innerHeight + 200; y += innerHeight * .4) {
+            scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+            for (const e of text) if (e.checkVisibility()) for (const r of [...e.getClientRects()].slice(0, 1)) for (const f of [.1, .9]) {
+              const px = r.left + r.width * f, py = r.top + r.height / 2
+              if (!r.width || py < 100 || py > innerHeight - 5 || px < 0 || px >= innerWidth) continue
+              const top = document.elementFromPoint(px, py), own = e.closest('main > *'), other = top?.closest('main > *')
+              if (other && other !== own) bad.add(`"${e.textContent.trim().slice(0, 40)}" is covered by .${other.className.split(' ')[0]}`)
+            }
+          }
+          return [...bad]
+        })
+        t.count++; hits.slice(0, 3).forEach((h) => t.fail(`${p || 'home'} ${width}: ${h}`))
+      }
+    }))
     // nothing may be wider than the screen, on any size
     const page = await open(t, DESKTOP)
     for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); for (const p of PAGES) { await page.goto(BASE + p); const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); t.ok(over <= 0, `${p || 'home'} at ${width} is ${over}px too wide`) } }

@@ -31,7 +31,9 @@ export function explorer(el) {
 export function day(el) {
   const pic = el.querySelector('.day-pic'), clock = el.querySelector('[data-clock]'), steps = [...el.querySelectorAll('article')]
   const show = (a) => { steps.forEach((s) => s.classList.toggle('on', s === a)); pic.dataset.filter = a.dataset.filter; clock.textContent = a.dataset.time; pic.querySelectorAll('img').forEach((i) => i.classList.toggle('on', i.dataset.room === a.dataset.room)) }
-  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && show(e.target)), { rootMargin: small.matches ? '-62% 0px -18%' : '-42% 0px -42%' })
-  steps.forEach((s) => io.observe(s)); show(steps[0])
-  return () => io.disconnect()
+  // The step nearest the reading line is on, however fast the page was scrolled.
+  let now
+  const pick = () => { const line = innerHeight * (small.matches ? .8 : .58), a = steps.filter((s) => s.getBoundingClientRect().top < line).pop() || steps[0]; if (a !== now) show(now = a) }
+  addEventListener('scroll', pick, { passive: true }); addEventListener('resize', pick); pick()
+  return () => { removeEventListener('scroll', pick); removeEventListener('resize', pick) }
 }
