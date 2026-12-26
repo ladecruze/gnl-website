@@ -1,0 +1,15 @@
+{
+  "name": "gnl-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/check.mjs"
+  },
+  "devDependencies": {
+    "dictionary-en-gb": "^3.0.0",
+    "esbuild": "^0.28.2",
+    "nspell": "^2.1.5",
+    "playwright-core": "^1.66.1"
+  }
+}

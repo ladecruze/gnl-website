@@ -1,0 +1,203 @@
+// The seven release checks. Run all with `npm test`, or some with `npm test -- links spelling`.
+// Needs Google Chrome. Set CHROME to its path if it is not found.
+import { chromium } from 'playwright-core'
+import { existsSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import nspell from 'nspell'
+import dictionary from 'dictionary-en-gb'
+import { serve } from './serve.mjs'
+import { site } from '../src/data.mjs'
+
+const PORT = +process.env.PORT || 4300, BASE = `http://localhost:${PORT}/gnl-website/`
+const PAGES = ['', 'homes/', 'voice/', 'business/', 'products/', 'studio/', 'contact/']
+const DESKTOP = { viewport: { width: 1440, height: 900 } }
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }
+const SIZES = [[320, 640], [360, 740], [390, 844], [430, 932], [820, 1180], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]]
+
+const executablePath = [process.env.CHROME, '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find((p) => p && existsSync(p))
+const browser = await chromium.launch({ executablePath, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const server = await serve(PORT)
+
+async function open(t, options, path = '') {
+  const context = await browser.newContext(options), page = await context.newPage()
+  page.on('pageerror', (e) => t.fail(`script error on ${page.url()}: ${e.message}`))
+  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE) && !r.url().includes('missing-page')) t.fail(`${r.status()} ${r.url()}`) })
+  await page.goto(BASE + path); await page.waitForSelector('.bar')
+  return page
+}
+const snap = async (page, box) => (await page.screenshot({ clip: box, type: 'png' })).toString('base64')
+
+const checks = {
+  async spelling(t) {
+    const spell = nspell(dictionary)
+    const names = (await readFile(new URL('./words.txt', import.meta.url), 'utf8')).split('\n').map((w) => w.trim()).filter(Boolean)
+    names.forEach((w) => spell.add(w))
+    const page = await open(t, DESKTOP)
+    for (const p of [...PAGES, 'missing-page/']) {
+      await page.goto(BASE + p)
+      const text = await page.evaluate(() => [document.title, document.querySelector('meta[name=description]').content, ...(() => { const w = document.createTreeWalker(document.body, 4, (n) => /SCRIPT|STYLE/.test(n.parentNode.nodeName) ? 2 : 1), out = []; while (w.nextNode()) out.push(w.currentNode.data); return out })(), ...[...document.querySelectorAll('[alt],[aria-label],[placeholder],[data-text]')].flatMap((n) => [n.alt, n.getAttribute('aria-label'), n.placeholder])].join(' '))
+      const words = new Set(text.replace(/[\w.]+@[\w.]+|https?:\S+/g, ' ').replace(/’/g, "'").match(/[A-Za-z][A-Za-z']+/g))
+      const bad = [...words].map((w) => w.replace(/'s$|'$/, '')).filter((w) => w.length > 1 && !spell.correct(w) && !spell.correct(w.toLowerCase()))
+      t.ok(!bad.length, `${p || 'home'}: unknown words ${bad.join(', ')}`)
+    }
+  },
+
+  async clicks(t) {
+    await Promise.all([DESKTOP, PHONE].map(async (size) => {
+      const page = await open(t, size)
+      for (const p of PAGES) {
+        await page.goto(BASE + p); await page.waitForTimeout(150)
+        const n = await page.locator('main button, main summary').count()
+        for (let i = 0; i < n; i++) {
+          const b = page.locator('main button, main summary').nth(i)
+          if (!await b.isVisible() || await b.isDisabled() || await b.getAttribute('data-mic') !== null || await b.getAttribute('type') === 'submit' || await b.getAttribute('name') === 'via') continue
+          const label = (await b.getAttribute('aria-label') || await b.textContent()).trim().slice(0, 40)
+          const selected = await b.evaluate((e) => ['aria-pressed', 'aria-selected'].some((a) => e.getAttribute(a) === 'true'))
+          await page.evaluate(() => { window.__n = 0; window.__o?.disconnect(); window.__o = new MutationObserver((m) => (window.__n += m.length)); __o.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); addEventListener('scroll', () => window.__n++, { capture: true, once: true }) })
+          try { await b.click({ timeout: 3000 }) } catch (e) { t.fail(`${p || 'home'} ${size.viewport.width}: cannot click "${label}": ${e.message.split('\n')[0]}`); continue }
+          await page.waitForTimeout(90)
+          if (!page.url().startsWith(BASE + p) || (p === '' && page.url() !== BASE)) { await page.goto(BASE + p); t.count++; continue }
+          t.ok(selected || await page.evaluate(() => window.__n), `${p || 'home'} ${size.viewport.width}: "${label}" does nothing`)
+        }
+      }
+      // search, filter and enquiry list
+      await page.goto(BASE + 'products/')
+      await page.fill('[data-q]', 'lock'); t.ok(await page.locator('.shelf>li:visible').count() > 0, 'search for "lock" finds products')
+      await page.fill('[data-q]', 'zzzz'); t.ok(await page.locator('[data-none]').isVisible(), 'empty search explains itself')
+      await page.fill('[data-q]', '')
+      for (const c of await page.locator('.shop-bar .chips button').all()) { await c.click(); t.ok(await page.locator('.shelf>li:visible').count() > 0, 'each category has products') }
+    }))
+  },
+
+  async navigation(t) {
+    const page = await open(t, DESKTOP)
+    await page.evaluate(() => (window.__same = true))
+    const nav = await page.$$eval('.bar nav a', (a) => a.map((x) => x.href))
+    for (const href of nav) {
+      await page.locator(`.bar nav a[href="${href}"]`).first().click(); await page.waitForURL(href)
+      await page.waitForTimeout(500)
+      t.ok(await page.evaluate(() => window.__same), `${href} swaps the page without a reload`)
+      t.ok(await page.locator('main h1').count() === 1, `${href} has one main heading`)
+      t.ok(await page.evaluate(() => scrollY) === 0, `${href} starts at the top`)
+      const title = await page.title(), h1 = await page.locator('h1').textContent()
+      const direct = await page.context().newPage(); await direct.goto(href)
+      t.ok(await direct.title() === title && await direct.locator('h1').textContent() === h1, `${href} opens directly with the same content`); await direct.close()
+    }
+    for (const want of nav.slice(0, -1).reverse()) { await page.goBack(); await page.waitForFunction(() => document.querySelector('.bar nav [aria-current]')?.href === location.href, null, { timeout: 5000 }).catch(() => {}); t.ok(page.url() === want && await page.evaluate(() => new URL(document.querySelector('.bar nav [aria-current]')?.href || location.href).href === location.href), `back to ${want}`) }
+    await page.goForward(); await page.waitForTimeout(400); t.ok(page.url() === nav[1], 'forward works')
+    await page.locator('.bar .logo').click(); await page.waitForTimeout(400); t.ok(page.url() === BASE, 'logo goes home')
+    const r = await page.goto(BASE + 'missing-page/'); t.ok(r.status() === 404 && await page.locator('main a').first().isVisible(), 'a wrong address shows a helpful page')
+    await page.locator('main a').first().click(); await page.waitForTimeout(500); t.ok(page.url().startsWith(BASE) && !page.url().includes('missing'), 'the wrong-address page leads back')
+
+    const phone = await open(t, PHONE)
+    for (const href of nav) {
+      await phone.locator('.burger').click(); await phone.waitForTimeout(450)
+      await phone.locator(`.bar nav a[href="${href}"]`).first().click(); await phone.waitForURL(href); await phone.waitForTimeout(350)
+      t.ok(await phone.locator('.burger').getAttribute('aria-expanded') === 'false', `phone menu closes on ${href}`)
+    }
+  },
+
+  async images(t) {
+    await Promise.all([DESKTOP, PHONE].map(async (size) => {
+      const page = await open(t, size)
+      for (const p of PAGES) {
+        await page.goto(BASE + p)
+        await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += innerHeight * .7) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)) } })
+        await page.evaluate(() => document.querySelectorAll('img').forEach((i) => (i.loading = 'eager'))); await page.waitForTimeout(2200)
+        const list = await page.$$eval('img', (l) => l.filter((i) => i.currentSrc || i.src).map((i) => { const b = i.getBoundingClientRect(), cover = getComputedStyle(i).objectFit === 'cover'; return { src: (i.currentSrc || i.src).split('/').pop(), ok: i.complete && i.naturalWidth > 0, alt: i.hasAttribute('alt'), stretch: b.width ? (cover ? Math.max(b.width / i.naturalWidth, b.height / i.naturalHeight) : b.width / i.naturalWidth) : 0 } }))
+        for (const i of list) { t.ok(i.ok, `${p}: ${i.src} did not load`); t.ok(i.alt, `${p}: ${i.src} has no alt`); t.ok(i.stretch <= 1.35, `${p} ${size.viewport.width}: ${i.src} is stretched ${i.stretch.toFixed(2)}x`) }
+        await page.evaluate(() => scrollTo(0, 0))
+        for (const c of await page.locator('main canvas:visible').all()) {
+          await c.scrollIntoViewIfNeeded(); const a = await c.evaluate((e) => e.toDataURL()); await page.waitForTimeout(300); const b = await c.evaluate((e) => e.toDataURL())
+          t.ok(a !== b, `${p} ${size.viewport.width}: loop animation is moving`)
+        }
+      }
+      await page.goto(BASE); await page.click('[data-cmd=movie]'); await page.waitForTimeout(2600)
+      t.ok(await page.evaluate(() => { const e = document.querySelector('[data-room=movie]'); return +getComputedStyle(e).opacity > .95 && e.querySelector('img').naturalWidth > 0 && document.querySelector('[data-r=curtains]').textContent === 'Closed' }), 'movie command changes the room')
+      await page.goto(BASE + 'homes/')
+      const total = await page.locator('[data-svc]').count()
+      for (let i = 0; i < total; i++) { const b = page.locator('[data-svc]').nth(i), id = await b.getAttribute('data-svc'); await b.click(); t.ok(await page.locator('[data-dev].on').count() > 0, `${id} lights up in the house`) }
+    }))
+    const calm = await open(t, { ...DESKTOP, reducedMotion: 'reduce' }); await calm.click('[data-cmd=night]'); t.ok(await calm.locator('[data-r=lights]').textContent() === 'Off', 'works with reduced motion')
+    // nothing may be wider than the screen, on any size
+    const page = await open(t, DESKTOP)
+    for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); for (const p of PAGES) { await page.goto(BASE + p); const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); t.ok(over <= 0, `${p || 'home'} at ${width} is ${over}px too wide`) } }
+  },
+
+  async studio(t) {
+    await Promise.all([DESKTOP, PHONE].map(async (size) => {
+      const page = await open(t, size, 'studio/')
+      for (const id of ['switches', 'curtains', 'infrared']) {
+        const at = `${id} ${size.viewport.width}`
+        await page.click(`[data-model=${id}]`)
+        const handle = await page.waitForSelector(`iframe[title$="${id}"]`), f = await handle.contentFrame()
+        await f.waitForSelector('canvas', { timeout: 20000 }); await page.waitForTimeout(2500)
+        t.ok(!await f.locator('#fallback').isVisible().catch(() => false), `${at}: 3D is running`)
+        const box = await f.locator('canvas').first().boundingBox()
+        const clip = { x: Math.max(0, box.x), y: Math.max(0, box.y), width: Math.min(box.width, size.viewport.width - Math.max(0, box.x)), height: Math.min(box.height, size.viewport.height - Math.max(0, box.y)) }
+        const a = await snap(page, clip); t.ok(a.length > 12000, `${at}: model is drawn`)
+        const cx = clip.x + clip.width / 2, cy = clip.y + clip.height * .45
+        await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 90, cy + 10, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(600)
+        t.ok(a !== await snap(page, clip), `${at}: dragging turns the model`)
+        const buttons = await f.locator('button').count(); let used = 0
+        for (let i = 0; i < buttons; i++) { const b = f.locator('button').nth(i); const bid = await b.getAttribute('id'); if (bid === 'expand' || bid === 'consult' || !await b.isVisible() || await b.isDisabled()) continue; try { await b.click({ timeout: 2500 }); used++ } catch (e) { t.fail(`${at}: control "${bid || (await b.textContent()).trim()}" cannot be used: ${e.message.split('\n').slice(0, 1)}`) } await f.evaluate(() => document.querySelector('dialog[open]')?.close()) }
+        t.ok(used > 3, `${at}: ${used} controls work`)
+      }
+      await page.click('[data-studio-add]'); t.ok(await page.locator('[data-count]').textContent() === '1', 'the model can be added to the enquiry')
+      if (await page.locator('.studio-stage iframe').count() !== 3) t.fail('three models expected')
+    }))
+  },
+
+  async links(t) {
+    const page = await open(t, DESKTOP), all = new Map()
+    for (const p of [...PAGES, 'missing-page/']) { await page.goto(BASE + p); for (const l of await page.$$eval('a[href]', (a) => a.map((x) => [x.href, x.target, x.rel, (x.textContent.trim() || x.getAttribute('aria-label') || x.querySelector('img')?.alt || '')]))) { t.ok(l[3], `${p}: a link has no name: ${l[0]}`); if (l[1] === '_blank') t.ok(l[2].includes('noopener'), `${l[0]} noopener`); all.set(l[0], p) } }
+    for (const [href, from] of all) {
+      if (href.startsWith(BASE + 'missing-page/#')) t.ok(true)
+      else if (href.startsWith(BASE)) {
+        const u = new URL(href), r = await page.request.get(u.origin + u.pathname + u.search); t.ok(r.ok(), `${from}: ${href} gives ${r.status()}`)
+        if (u.hash) { const html = await r.text(); t.ok(html.includes(`id="${u.hash.slice(1)}"`), `${from}: ${href} has no target`) }
+      } else if (href.startsWith('https://www.instagram.com/')) t.ok(/^https:\/\/www\.instagram\.com\/(reel\/[\w-]{11}\/|[\w.]+\/?)$/.test(href), `Instagram address ${href}`)
+      else t.ok(/^(tel:|mailto:|https:\/\/wa\.me\/)/.test(href), `${from}: unexpected link ${href}`)
+    }
+    t.note = `${all.size} different links`
+  },
+
+  async contact(t) {
+    const phone = site.phone.replace(/\D/g, '')
+    const page = await open(t, PHONE)
+    for (const p of PAGES) {
+      await page.goto(BASE + p)
+      for (const h of await page.$$eval('a[href*="wa.me"]', (a) => a.map((x) => x.href))) { const u = new URL(h); t.ok(u.pathname === '/' + phone && u.searchParams.get('text')?.startsWith('Hello GNL'), `${p}: WhatsApp link ${h}`) }
+      for (const h of await page.$$eval('a[href^="mailto:"]', (a) => a.map((x) => x.href))) t.ok(h.startsWith('mailto:' + site.email), `${p}: email link ${h}`)
+      for (const h of await page.$$eval('a[href^="tel:"]', (a) => a.map((x) => x.href))) t.ok(h === 'tel:' + site.phone, `${p}: phone link ${h}`)
+    }
+    // Every WhatsApp button must really ask the browser for WhatsApp.
+    const context = page.context(); let asked = ''
+    await context.route('https://wa.me/**', (r) => { asked = r.request().url(); r.fulfill({ body: 'ok' }) })
+    await page.goto(BASE + 'contact/'); await page.locator('.ways a[href*="wa.me"]').click(); await page.waitForTimeout(500); t.ok(asked.includes(phone), 'WhatsApp link opens WhatsApp')
+    await page.bringToFront()
+    // home enquiry
+    await page.click('[name=via][value=whatsapp]'); t.ok(await page.locator('#e-name').isVisible(), 'asks for a name first')
+    await page.locator('label:has([value=Villa])').click(); await page.locator('label:has([value="Voice control"])').click()
+    await page.fill('[name=name]', 'Test & Co'); await page.fill('[name=area]', 'Adyar'); await page.fill('[name=note]', 'Two floors, 100% new wiring')
+    asked = ''; await page.click('[name=via][value=whatsapp]'); await page.waitForTimeout(600)
+    let text = asked && new URL(asked).searchParams.get('text') || ''; t.ok(asked.includes('/' + phone) && ['Test & Co', 'Adyar', 'Villa', 'Voice control', '100% new wiring'].every((w) => text.includes(w)), `home form opens WhatsApp with every answer: ${text}`)
+    // business enquiry with a list, by email
+    await page.bringToFront(); await page.goto(BASE + 'business/'); await page.locator('[data-use]').click(); await page.waitForURL(/for=business/); await page.waitForTimeout(500)
+    t.ok(await page.locator('[data-basket] li').count() > 0, 'quantities carry over to the enquiry')
+    await page.locator('label:has([value=Hotel])').click(); await page.fill('[name=name]', 'Asha'); await page.fill('[name=company]', 'Test Hotel')
+    const cdp = await context.newCDPSession(page); let mail = ''; await cdp.send('Page.enable'); cdp.on('Page.frameRequestedNavigation', (e) => (mail = e.url)); cdp.on('Page.navigatedWithinDocument', () => {})
+    await page.click('[name=via][value=email]'); await page.waitForTimeout(600)
+    const q = new URLSearchParams(mail.split('?')[1]); t.ok(mail.startsWith('mailto:' + site.email) && q.get('subject') === 'Business quote request' && ['Asha', 'Test Hotel', 'Hotel', 'Smart switch panels'].every((w) => q.get('body')?.includes(w)), `business form opens an email with every answer: ${mail.slice(0, 200)}`)
+  },
+}
+
+const chosen = process.argv.slice(2), names = chosen.length ? chosen : Object.keys(checks)
+let failed = 0
+await Promise.all(names.map(async (name) => {
+  const t = { count: 0, bad: new Set(), fail(m) { this.bad.add(m) }, ok(v, m) { this.count++; if (!v) this.bad.add(m) } }, from = Date.now()
+  try { await checks[name](t) } catch (e) { t.fail('stopped: ' + e.message.split('\n').slice(0, 3).join(' ')) }
+  failed += t.bad.size
+  console.log(`${t.bad.size ? 'FAIL' : 'pass'}  ${name}: ${t.count} checks${t.note ? ', ' + t.note : ''}, ${((Date.now() - from) / 1000).toFixed(0)} s${[...t.bad].slice(0, 25).map((b) => '\n      ' + b).join('')}`)
+}))
+await browser.close(); server.close(); process.exit(failed ? 1 : 0)

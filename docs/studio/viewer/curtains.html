@@ -1,0 +1,846 @@
+<!doctype html><html lang="en-IN"><meta name="robots" content="noindex">
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1"
+        />
+        <title>Motorised curtains — motor, track and fabric</title>
+        <!-- Layout and visual styling -->
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: auto;
+                display: grid;
+                grid-template-columns: minmax(0, 1.5fr) minmax(370px, 1fr);
+                gap: clamp(28px, 4vw, 68px);
+                align-items: center;
+                max-width: 1480px;
+                height: 100dvh;
+                padding: 10px clamp(22px, 4vw, 62px);
+                background: white;
+                color: #0f172a;
+                font:
+                    14px Geist,
+                    Arial,
+                    sans-serif;
+            }
+            main {
+                position: relative;
+                overflow: hidden;
+                height: clamp(520px, 85dvh, 760px);
+                border-radius: 28px;
+                background: radial-gradient(ellipse at 38% 26%, #fcfdff 0%, #eff3f8 58%, #e4eaf1);
+            }
+            canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                cursor: grab;
+                touch-action: pan-y;
+            }
+            canvas:active {
+                cursor: grabbing;
+            }
+            button {
+                font: inherit;
+                font-weight: 550;
+                color: inherit;
+                border: 1px solid #dce3eb;
+                background: white;
+                cursor: pointer;
+                border-radius: 12px;
+                height: 44px;
+                touch-action: manipulation;
+            }
+            button:hover {
+                background: #f0f4f8;
+            }
+            nav,
+            .controls,
+            .tools,
+            section,
+            header {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            header {
+                position: absolute;
+                top: 20px;
+                left: 5%;
+                right: 5%;
+                justify-content: space-between;
+                pointer-events: none;
+                color: #526075;
+            }
+            header button,
+            .tools button {
+                border: 0;
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                pointer-events: auto;
+                font-size: 20px;
+            }
+            header button,
+            .tools {
+                box-shadow: 0 3px 12px #1626380d;
+            }
+            section {
+                position: absolute;
+                bottom: 5%;
+                width: 100%;
+                flex-direction: column;
+                color: #526075;
+                font-size: 13px;
+                pointer-events: none;
+            }
+            .tools {
+                padding: 4px;
+                gap: 2px;
+                background: white;
+                border-radius: 40px;
+                color: #0f172a;
+            }
+            .tools button[aria-pressed="true"],
+            #play {
+                background: #36f16c;
+                border: 0;
+                color: #101b30;
+            }
+            small,
+            header {
+                font-size: 11px;
+                letter-spacing: 2px;
+                font-weight: 600;
+            }
+            small:before {
+                content: "";
+                display: inline-block;
+                width: 26px;
+                height: 3px;
+                background: #36f16c;
+                margin: 0 10px 2px 0;
+            }
+            h1 {
+                font-size: clamp(27px, 2.65vw, 41px);
+                letter-spacing: -0.05em;
+                margin: 7px 0 18px;
+            }
+            h2 {
+                font-size: 14px;
+                font-weight: 550;
+                margin: 0 0 7px;
+            }
+            nav button {
+                position: relative;
+                flex: 1;
+            }
+            nav [aria-pressed="true"] {
+                border-color: #0f172a;
+                box-shadow: inset 0 0 0 0.5px #0f172a;
+                background: #f8fafc;
+            }
+            nav [aria-pressed="true"]:after {
+                content: "";
+                position: absolute;
+                top: 5px;
+                right: 6px;
+                background: #36f16c;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+            }
+            .controls {
+                margin-top: 18px;
+            }
+            input {
+                accent-color: #12894b;
+                flex: 1;
+                min-width: 0;
+                cursor: pointer;
+            }
+            output {
+                width: 4ch;
+            }
+            #play {
+                width: 100px;
+            }
+            [hidden] {
+                display: none !important;
+            }
+
+            /* Responsive layouts */
+            @media (max-height: 650px) {
+                main {
+                    height: 90dvh;
+                }
+            }
+            @media (max-width: 960px) and (min-height: 441px), (max-width: 639px) {
+                body {
+                    max-width: 570px;
+                    grid-template-columns: 100%;
+                    grid-template-rows: minmax(0, 1fr) auto;
+                    gap: 12px;
+                    padding: 6px clamp(8px, 3.1vw, 16px) 12px;
+                }
+                main {
+                    height: 100%;
+                    border-radius: 17px;
+                }
+                article {
+                    margin-right: var(--gap, 0px);
+                }
+                small,
+                footer,
+                header span {
+                    display: none;
+                }
+                header {
+                    right: 8px;
+                    top: 7px;
+                    justify-content: end;
+                }
+                h1 {
+                    font-size: clamp(20px, 5.9vw, 26px);
+                    margin: 0 0 8px;
+                }
+                h2 {
+                    font-size: 12px;
+                    margin-bottom: 4px;
+                }
+                nav,
+                .controls {
+                    gap: 5px;
+                }
+                nav button,
+                #play {
+                    padding: 0 2px;
+                    height: 39px;
+                    font-size: 12px;
+                    border-radius: 10px;
+                }
+                #play {
+                    width: 65px;
+                }
+                .controls {
+                    margin-top: 7px;
+                }
+                section {
+                    bottom: 8px;
+                }
+                header button,
+                .tools button {
+                    width: 35px;
+                    height: 35px;
+                }
+            }
+            @media (max-height: 440px) and (min-width: 640px) {
+                body {
+                    grid-template-columns: 1.2fr 1fr;
+                    padding: 6px;
+                    gap: 12px;
+                }
+                article {
+                    margin-right: var(--gap, 0px);
+                }
+                nav button {
+                    padding: 0;
+                    font-size: 11px;
+                }
+                h1 {
+                    font-size: 20px;
+                }
+                footer {
+                    display: none;
+                }
+                #play {
+                    width: 60px;
+                }
+            }
+            body.full {
+                display: block;
+                max-width: none;
+                padding: 0;
+            }
+            body.full canvas {
+                touch-action: none;
+            }
+            body.full main {
+                height: 100dvh;
+                border-radius: 0;
+            }
+            body.full article {
+                display: none;
+            }
+            @font-face {
+                font-family: Geist;
+                src: url(../../assets/fonts/geist.woff2);
+                font-weight: 100 900;
+            }
+        </style><link rel="stylesheet" href="../../assets/studio.css?v=16eeba85">
+        <!-- Visible content -->
+        <main>
+            <!-- Interactive 3D surface -->
+            <canvas
+                tabindex="0"
+                aria-label="Interactive model. Rotate with arrow keys and zoom with plus or minus."
+            ></canvas>
+            <header>
+                <span>3D VIEW</span>
+                <button
+                    id="expand"
+                    aria-label="Expand view"
+                    aria-pressed="false"
+                >
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                    >
+                        <path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13" />
+                    </svg>
+                </button>
+            </header>
+            <section>
+                <footer>↔ &nbsp; Drag to rotate and pinch to zoom</footer>
+                <div class="tools">
+                    <button
+                        title="Zoom out"
+                        aria-label="Zoom out"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+                    </button>
+                    <button
+                        title="Zoom in"
+                        aria-label="Zoom in"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <button
+                        title="Auto rotate"
+                        aria-label="Auto rotate"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg>
+                    </button>
+                    <button
+                        title="Reset view"
+                        aria-label="Reset view"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6.5 9.5V20h11V9.5"/></svg>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Product controls -->
+        <article>
+            <small>MOTORISED CURTAINS</small>
+            <h1>Curtain motor</h1>
+            <h2>View</h2>
+            <nav>
+                <button>Motor</button>
+                <button>Track</button>
+                <button>Curtains</button>
+            </nav>
+            <div
+                class="controls"
+                hidden
+            >
+                <button id="play">Open</button>
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    aria-label="Opening percentage"
+                />
+                <output></output>
+            </div>
+        </article>
+        <!-- Interactive behaviour -->
+        <script src="../../assets/3d/engine.js"></script>
+        <script>
+            const T = GnlThree,
+                $ = (q) => document.querySelector(q),
+                canvas = $("canvas"),
+                scene = new T.Scene(),
+                cam = new T.PerspectiveCamera(28, 1, 0.05, 200);
+            let renderer;
+            try {
+                renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            } catch (e) {
+                $("h1").textContent = "Open in a browser with WebGL 2 enabled";
+                throw e;
+            }
+            renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+            const pi = Math.PI,
+                { sin, cos } = Math;
+            let dirty = true;
+
+            // Create material textures.
+            function texture(w, h, paint) {
+                const c = document.createElement("canvas");
+                c.width = w;
+                c.height = h;
+                paint(c.getContext("2d"));
+                const map = new T.TextureLoader().load(c.toDataURL(), () => (dirty = true));
+                map.colorSpace = T.SRGBColorSpace;
+                return map;
+            }
+
+            // Studio reflections and lighting.
+            const env = texture(512, 256, (c) => {
+                const g = c.createLinearGradient(0, 0, 0, 256);
+                ["#39434f", "#ffffff", "#a2aab3", "#32373d", "#edf1f5", "#8d97a3"].forEach((v, i) =>
+                    g.addColorStop(i / 5, v),
+                );
+                c.fillStyle = g;
+                c.fillRect(0, 0, 512, 256);
+                for (let x of [30, 185, 310, 425]) {
+                    c.fillStyle = "#202632";
+                    c.fillRect(x, 50, 16, 155);
+                    c.fillStyle = "#fff";
+                    c.fillRect(x + 19, 42, 42, 172);
+                }
+            });
+            env.mapping = 303;
+            scene.environment = env;
+            scene.environmentIntensity = 0.72;
+            scene.add(new T.HemisphereLight(0xfffaff, 0xc3cedc, 1.03));
+            function light(x, y, z, s) {
+                const l = new T.DirectionalLight(0xffffff, s);
+                l.position.set(x, y, z);
+                scene.add(l);
+            }
+            light(-4, 6, 3, 1.6);
+            light(4, 3, -3, 1.15);
+            light(2, -2, 4, 0.42);
+            function mat(color, metalness = 0.1, roughness = 0.34) {
+                return new T.MeshStandardMaterial({ color, metalness, roughness });
+            }
+            const shell = mat(0xececed, 0.26, 0.32),
+                white = mat(0xf3f3f4),
+                steel = mat(0xbcbcbf, 0.86, 0.27),
+                chrome = mat(0xf3f3f3, 0.96, 0.15),
+                dark = mat(0x27292d, 0.65),
+                gap = mat(0x81858a),
+                rail = mat(0xd6d8db, 0.45);
+            function add(p, o, x = 0, y = 0, z = 0) {
+                p.add(o);
+                o.position.set(x, y, z);
+                return o;
+            }
+            function group(p, ...v) {
+                return add(p, new T.Group(), ...v);
+            }
+            function mesh(p, g, m, ...v) {
+                return add(p, new T.Mesh(g, m), ...v);
+            }
+            function box(p, m, w, h, d, x, y, z, r = 0.008) {
+                return mesh(p, new T.RoundedBoxGeometry(w, h, d, 2, r), m, x, y, z);
+            }
+            function disc(p, m, r, d, x, y, z, n = 40) {
+                let a = mesh(p, new T.CylinderGeometry(r, r, d, n), m, x, y, z);
+                a.rotation.x = pi / 2;
+                return a;
+            }
+            function screw(p, x, y, z, r) {
+                disc(p, dark, r * 1.14, 0.014, x, y, z);
+                disc(p, chrome, r, 0.022, x, y, z + 0.004);
+                for (let i = 0; i < 2; i++)
+                    box(p, dark, r * 1.3, r * 0.24, 0.004, x, y, z + 0.016).rotation.z =
+                        (i * pi) / 2 + 0.25;
+            }
+            const root = group(scene),
+                motor = group(root),
+                track = group(root),
+                drapes = group(root);
+
+            // Motor housing and drive assembly.
+            function casing(p, m, z, length, scale = 1) {
+                let s = new T.Shape();
+                s.moveTo(-0.495, -0.72);
+                s.lineTo(0.495, -0.72);
+                s.lineTo(0.495, -0.31);
+                s.quadraticCurveTo(0.59, 0.13, 0.474, 0.655);
+                s.quadraticCurveTo(0.463, 0.709, 0.398, 0.715);
+                s.quadraticCurveTo(0, 0.762, -0.398, 0.715);
+                s.quadraticCurveTo(-0.463, 0.709, -0.474, 0.655);
+                s.quadraticCurveTo(-0.59, 0.13, -0.495, -0.31);
+                s.closePath();
+                let o = mesh(
+                    p,
+                    new T.ExtrudeGeometry(s, {
+                        depth: length,
+                        bevelThickness: 0.009,
+                        bevelSize: 0.009,
+                        bevelSegments: 4,
+                        curveSegments: 30,
+                    }),
+                    m,
+                    0,
+                    0,
+                    z,
+                );
+                o.scale.set(scale, scale, 1);
+            }
+            casing(motor, shell, -2.19, 4.51);
+            casing(motor, gap, -2.212, 0.004, 0.99);
+            casing(motor, white, -2.43, 0.207);
+            casing(motor, gap, 2.337, 0.007, 0.99);
+            casing(motor, white, 2.355, 0.075);
+            casing(motor, dark, 2.437, 0.004, 0.926);
+            casing(motor, steel, 2.446, 0.009, 0.916);
+            for (let k of [-1, 1]) {
+                screw(motor, 0.326 * k, 0.522, 2.47, 0.068);
+                disc(motor, dark, 0.045, 0.016, 0.269 * k, 0.359, 2.47);
+                disc(motor, chrome, 0.034, 0.105, 0.269 * k, 0.359, 2.521);
+                let slot = group(motor, 0, 0.034, 2.466);
+                slot.rotation.z = -0.35;
+                box(slot, dark, 0.085, 0.209, 0.012, 0.229 * k, 0, 0, 0.006);
+                box(slot, chrome, 0.041, 0.15, 0.042, 0.23 * k, 0.009, 0.018);
+            }
+            disc(motor, chrome, 0.14, 0.02, 0, 0.034, 2.47);
+            disc(motor, dark, 0.111, 0.024, 0, 0.034, 2.478);
+            disc(motor, steel, 0.092, 0.03, 0, 0.034, 2.488);
+            disc(motor, chrome, 0.063, 0.208, 0, 0.034, 2.59, 8);
+            disc(motor, steel, 0.042, 0.005, 0, 0.034, 2.696);
+            const drive = motor.clone();
+            track.add(drive);
+            drive.scale.setScalar(0.33);
+            drive.rotation.x = -pi / 2;
+            drive.position.set(4.63, -0.956, 0);
+            box(track, white, 0.66, 0.296, 0.52, 4.63, 0, 0, 0.055);
+            box(track, white, 0.6, 0.29, 0.45, -4.68, 0, 0, 0.035);
+            box(track, rail, 8.74, 0.174, 0.33, -0.04, 0.045, 0);
+            box(track, dark, 8.74, 0.026, 0.185, -0.04, -0.063, 0);
+            for (let k of [-1, 1]) {
+                box(track, shell, 8.74, 0.075, 0.117, -0.04, -0.078, 0.116 * k);
+                box(track, white, 8.74, 0.043, 0.044, -0.04, 0.139, 0.151 * k);
+                box(track, shell, 0.71, 0.287, 0.041, 0, 0.022, 0.192 * k);
+                box(track, steel, 8.74, 0.013, 0.012, -0.04, -0.042, 0.177 * k);
+            }
+            box(track, shell, 0.71, 0.035, 0.4, 0, 0.171, 0);
+            for (let x of [-0.21, 0.21, -4.82, 4.49, 4.76]) {
+                const a = group(track, x, Math.abs(x) < 1 ? 0.19 : 0.15, 0);
+                a.rotation.x = -pi / 2;
+                screw(a, 0, 0, 0, 0.039);
+            }
+
+            // Curtain fabric and folds.
+            const weave = texture(256, 256, (c) => {
+                let data = c.createImageData(256, 256);
+                for (let i = 0; i < 65536; i++) {
+                    let a = 204 + Math.random() * 46 + 10 * (i % 2) + 6 * ((i >> 8) % 2);
+                    data.data.set([a, a, a, 255], 4 * i);
+                }
+                c.putImageData(data, 0, 0);
+            });
+            weave.wrapS = weave.wrapT = 1000;
+            weave.repeat.set(6, 8);
+            const fabric = mat(0xcab599, 0, 0.92);
+            fabric.side = 2;
+            fabric.vertexColors = true;
+            fabric.map = weave;
+            const Geometry = Object.getPrototypeOf(T.CylinderGeometry),
+                Attribute = new T.CylinderGeometry().attributes.position.constructor;
+            const panels = [],
+                N = 192,
+                H = 42;
+            for (let k of [-1, 1]) {
+                let g = new Geometry(),
+                    pos = [],
+                    uv = [],
+                    colors = [],
+                    indices = [],
+                    hooks = [];
+                for (let j = 0; j <= H; j++)
+                    for (let i = 0; i <= N; i++) {
+                        let u = i / N,
+                            v = j / H,
+                            a = j * (N + 1) + i;
+                        pos.push(0, 0, 0);
+                        uv.push(u, v);
+                        let ao =
+                            (0.68 + 0.32 * cos(u * pi * 20)) *
+                            (0.78 + 0.22 * Math.min(1, v * 7)) *
+                            (j === H - 1 ? 0.91 : 1);
+                        colors.push(ao, ao, ao);
+                        if (i < N && j < H)
+                            indices.push(a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1);
+                    }
+                for (let [key, data, n] of [
+                    ["position", pos, 3],
+                    ["color", colors, 3],
+                    ["uv", uv, 2],
+                ])
+                    g.setAttribute(key, new Attribute(new Float32Array(data), n));
+                g.setIndex(indices);
+                mesh(drapes, g, fabric).frustumCulled = false;
+                for (let i = 0; i <= 10; i++) {
+                    let a = group(track);
+                    hooks.push(a);
+                    box(a, white, 0.099, 0.105, 0.129, 0, -0.125, 0);
+                    box(a, steel, 0.029, 0.119, 0.026, 0, -0.203, 0);
+                    if (i === 10) {
+                        box(a, shell, 0.32, 0.093, 0.287, 0.08 * k, -0.163, 0);
+                        box(a, steel, 0.49, 0.085, 0.038, -0.14 * k, -0.232, 0.12 * k);
+                        for (let b of [-0.32, -0.17, 0.02])
+                            screw(a, b * k, -0.232, 0.12 * k + 0.019, 0.024);
+                    }
+                }
+                panels.push({ k, g, hooks });
+            }
+            let opening = 0.44,
+                mode = 0,
+                playing = false,
+                target = 1;
+
+            // Move the curtain carriers and fabric together.
+            function move(t) {
+                opening = t;
+                dirty = true;
+                for (let { k, hooks, g } of panels) {
+                    let width = 4.28 - 3.04 * t;
+                    hooks.forEach((a, i) => (a.position.x = k * (4.32 - (width * i) / 10)));
+                    for (let j = 0; j <= H; j++)
+                        for (let i = 0; i <= N; i++) {
+                            let u = i / N,
+                                v = j / H,
+                                phase =
+                                    u * pi * 20 +
+                                    0.61 * v * sin(16 * u + 2 * v + k) +
+                                    0.22 * v * sin(42 * u);
+                            let x =
+                                4.32 -
+                                u * (width + 0.0401) +
+                                v * (0.18 * (1 - u) - 0.17 * u * t) +
+                                0.024 * v * sin(phase * 0.5) * sin(pi * u);
+                            let z =
+                                0.207 +
+                                (0.15 + 0.047 * t) * cos(phase) +
+                                0.029 * cos(phase * 2) +
+                                0.04 * v * sin(13 * u + k) +
+                                0.11 * v ** 8;
+                            g.attributes.position.setXYZ(
+                                j * (N + 1) + i,
+                                k * x,
+                                -0.24 -
+                                    v * 6.67 -
+                                    0.012 * v * sin(phase + 1) -
+                                    0.025 * sin(pi * v) * sin(phase),
+                                z,
+                            );
+                        }
+                    g.attributes.position.needsUpdate = true;
+                    g.computeVertexNormals();
+                }
+                $("input").value = Math.round(t * 100);
+                $("output").value = Math.round(t * 100) + "%";
+                $("#play").textContent = playing
+                    ? "Pause"
+                    : t >= 0.999 || (target === 0 && t > 0)
+                      ? "Close"
+                      : "Open";
+            }
+            const shadowMap = texture(256, 256, (c) => {
+                let g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+                g.addColorStop(0, "#19233961");
+                g.addColorStop(0.5, "#2636472a");
+                g.addColorStop(1, "#27344300");
+                c.fillStyle = g;
+                c.fillRect(0, 0, 256, 256);
+            });
+            const shadow = mesh(
+                scene,
+                new T.RoundedBoxGeometry(1, 1, 0.001, 1, 0),
+                new T.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false }),
+            );
+            let panX = 0,
+                panY = 0,
+                yaw,
+                pitch,
+                zoom,
+                spin = false,
+                last = 0,
+                distance;
+            const tools = [...document.querySelectorAll(".tools button")];
+            function auto(b) {
+                spin = b;
+                tools[2].setAttribute("aria-pressed", b);
+            }
+            function reset() {
+                auto(false);
+                panX = panY = 0;
+                zoom = 1;
+                yaw = [0.815, -0.32, -0.12][mode];
+                pitch = [0.235, -0.23, 0.038][mode];
+                dirty = true;
+            }
+            function select(i) {
+                mode = i;
+                playing = false;
+                motor.visible = !i;
+                track.visible = i > 0;
+                drapes.visible = i === 2;
+                track.position.y = drapes.position.y = [0, 0.78, 3.35][i];
+                $("h1").textContent = ["Curtain motor", "Motor & track", "Centre opening"][i];
+                $(".controls").hidden = i !== 2;
+                document
+                    .querySelectorAll("nav button")
+                    .forEach((el, j) => el.setAttribute("aria-pressed", i === j));
+                move(opening);
+                reset();
+            }
+            document
+                .querySelectorAll("nav button")
+                .forEach((el, i) => (el.onclick = () => select(i)));
+            function magnify(z) {
+                zoom = Math.min(4, Math.max(0.56, z));
+                dirty = true;
+            }
+            tools[0].onclick = () => magnify(zoom / 1.22);
+            tools[1].onclick = () => magnify(zoom * 1.22);
+            tools[2].onclick = () => auto(!spin);
+            tools[3].onclick = reset;
+            $("input").oninput = (e) => {
+                playing = false;
+                target = +e.target.value >= 100 ? 0 : 1;
+                move(e.target.value / 100);
+            };
+            $("#play").onclick = () => {
+                if (!playing) target = $("#play").textContent === "Open" ? 1 : 0;
+                playing = !playing;
+                move(opening);
+            };
+            canvas.oncontextmenu = (e) => e.preventDefault();
+            let pts = new Map(),
+                sep = () => {
+                    let [a, b] = pts.values();
+                    return Math.hypot(a.x - b.x, a.y - b.y);
+                };
+            function rotate(x, y) {
+                yaw += x;
+                pitch = Math.max(-1.53, Math.min(1.53, pitch + y));
+                auto(false);
+                dirty = true;
+            }
+            canvas.onpointerdown = (e) => {
+                canvas.setPointerCapture(e.pointerId);
+                pts.set(e.pointerId, e);
+                auto(false);
+            };
+            canvas.onlostpointercapture =
+                canvas.onpointercancel =
+                canvas.onpointerup =
+                    (e) => pts.delete(e.pointerId);
+            canvas.onpointermove = (e) => {
+                const prev = pts.get(e.pointerId);
+                if (!prev) return;
+                const d = pts.size === 2 ? sep() : 0;
+                pts.set(e.pointerId, e);
+                if (d) {
+                    magnify((zoom * sep()) / d);
+                    panX += (e.x - prev.x) * 0.5;
+                    panY += (e.y - prev.y) * 0.5;
+                } else if (e.shiftKey || e.buttons === 2) {
+                    panX += e.x - prev.x;
+                    panY += e.y - prev.y;
+                    dirty = true;
+                } else rotate((e.x - prev.x) * 0.009, (e.y - prev.y) * 0.009);
+            };
+            canvas.onwheel = (e) => {
+                if (!e.ctrlKey && !document.body.classList.contains("full")) return;
+                e.preventDefault();
+                magnify(zoom * Math.exp(-e.deltaY * 0.001));
+            };
+            canvas.onkeydown = (e) => {
+                let k = e.key;
+                if (k.startsWith("Arrow")) {
+                    e.preventDefault();
+                    rotate(
+                        (k === "ArrowRight") * 0.12 - (k === "ArrowLeft") * 0.12,
+                        (k === "ArrowDown") * 0.12 - (k === "ArrowUp") * 0.12,
+                    );
+                }
+                if (k === "+" || k === "=") magnify(zoom * 1.2);
+                if (k === "-") magnify(zoom / 1.2);
+            };
+            new ResizeObserver(() => (dirty = true)).observe(canvas);
+            window.resumeViewer = () => (dirty = true);
+
+            // Render the current frame.
+            function draw(now) {
+                if (frameElement.hidden) {
+                    requestAnimationFrame(draw);
+                    return;
+                }
+                requestAnimationFrame(draw);
+                let dt = Math.min(0.065, (now - last) / 1000);
+                last = now;
+                if (spin) {
+                    yaw += dt * 0.46;
+                    dirty = true;
+                }
+                if (playing) {
+                    let t = opening + Math.sign(target - opening) * dt * 0.265;
+                    if (Math.abs(target - opening) <= dt * 0.265) {
+                        t = target;
+                        playing = false;
+                        target = 1 - target;
+                    }
+                    move(t);
+                }
+                if (!dirty) return;
+                dirty = false;
+                let w = canvas.clientWidth,
+                    h = canvas.clientHeight;
+                if (!w || !h) return;
+                renderer.setSize(w, h, false);
+                cam.aspect = w / h;
+                let top = Math.min(55, h * 0.13),
+                    bot = $("section").offsetTop,
+                    avail = Math.max(100, bot - top);
+                let span = Math.max(
+                    ([3.25, 4.45, 8.25][mode] * h) / avail,
+                    [6.5, 11.9, 11.8][mode] / cam.aspect,
+                );
+                distance = span / (2 * Math.tan((pi * 28) / 360));
+                cam.position.z = distance;
+                cam.zoom = zoom;
+                panX = Math.max(-w * zoom * 0.45, Math.min(w * zoom * 0.45, panX));
+                panY = Math.max(-h * zoom * 0.45, Math.min(h * zoom * 0.45, panY));
+                cam.setViewOffset(w, h, -panX, (h - top - bot) * 0.5 - panY, w, h);
+                cam.updateProjectionMatrix();
+                root.rotation.set(pitch, yaw, 0, "XYZ");
+                shadow.position.set(0, -[1.36, 1.68, 3.66][mode], -1);
+                shadow.scale.set([5.3, 11, 11][mode], mode === 2 ? 0.48 : 0.52, 1);
+                shadow.material.opacity =
+                    Math.max(0, 1 - 2 * Math.abs(pitch)) * (mode === 1 ? 0.5 : 1);
+                renderer.render(scene, cam);
+            }
+
+            // Toggle the expanded viewer.
+            function expand() {
+                const full = document.body.classList.toggle("full");
+                $("#expand").setAttribute("aria-pressed", full);
+                $("#expand").setAttribute(
+                    "aria-label",
+                    full ? "Exit expanded view" : "Expand view",
+                );
+                dirty = true;
+            }
+            $("#expand").onclick = expand;
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && document.body.classList.contains("full")) expand();
+            });
+            select(0);
+            requestAnimationFrame(draw);
+        </script>
+    </html>

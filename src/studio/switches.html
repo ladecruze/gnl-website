@@ -1,0 +1,2242 @@
+
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1"
+        />
+        <title>Coved Series — switch configurator</title>
+        <!-- Layout and visual styling -->
+        <style>
+            /* GNL theme */
+
+            :root {
+                --primary: #0f172a;
+                --accent: #36f16c;
+                --bg-light: #fff;
+                --bg-secondary: #f8fafc;
+                --text-main: #111827;
+                --muted: #526075;
+                --border: #dce3eb;
+                --transition: 180ms ease;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background: var(--bg-light);
+                color: var(--text-main);
+                font:
+                    400 16px/1.45 Geist,
+                    Arial,
+                    sans-serif;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            button,
+            a {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                font: inherit;
+                color: var(--primary);
+                background: transparent;
+                border: none;
+                cursor: pointer;
+                transition:
+                    background var(--transition),
+                    border-color var(--transition);
+            }
+            :focus-visible {
+                outline: 3px solid #087339;
+                outline-offset: 3px;
+            }
+            svg {
+                width: 20px;
+                height: 20px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.7;
+                stroke-linejoin: round;
+                stroke-linecap: round;
+            }
+            button:disabled {
+                opacity: 0.4;
+                cursor: default;
+            }
+
+            /* Main layout */
+            .switch-studio {
+                display: grid;
+                grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr);
+                align-items: center;
+                gap: clamp(36px, 5vw, 88px);
+                max-width: 1480px;
+                min-height: 100dvh;
+                margin: auto;
+                padding: clamp(24px, 4vw, 68px);
+            }
+
+            /* 3D display area */
+            .stage {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+                height: clamp(515px, 77dvh, 760px);
+                overflow: hidden;
+                border-radius: 28px;
+                background: radial-gradient(ellipse at 38% 26%, #fcfdff 0%, #eff3f8 58%, #e4eaf1);
+            }
+            .stage-header,
+            .brand,
+            #guide,
+            .toolbar,
+            nav {
+                display: flex;
+                align-items: center;
+            }
+            .stage-header {
+                justify-content: space-between;
+                padding: 24px 5% 0;
+            }
+            .brand {
+                font-size: 24px;
+                letter-spacing: -1.3px;
+                font-weight: 850;
+                font-style: italic;
+            }
+            .brand span {
+                color: var(--muted);
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 1.5px;
+                font-style: normal;
+                font-weight: 650;
+            }
+            #field {
+                position: relative;
+                flex: 1;
+                min-height: 0;
+                touch-action: none;
+                cursor: grab;
+                outline-offset: -4px;
+            }
+            #field:active {
+                cursor: grabbing;
+            }
+            canvas,
+            #fallback {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+            #fallback {
+                padding: 12%;
+                filter: drop-shadow(0 12px 12px #0f172a25);
+            }
+            #shadow {
+                position: absolute;
+                left: 50%;
+                height: 12%;
+                transform: translate(-50%, -50%);
+                background: radial-gradient(ellipse closest-side, #0f172a35, transparent);
+            }
+
+            /* Camera toolbar */
+            footer {
+                display: grid;
+                justify-items: center;
+                gap: 15px;
+                padding: 0 8px 30px;
+            }
+            #guide {
+                gap: 7px;
+                color: var(--muted);
+                font-size: 13px;
+            }
+            .toolbar {
+                gap: 8px;
+            }
+            nav,
+            #expand {
+                background: #ffffffed;
+                border-radius: 40px;
+                box-shadow: 0 2px 7px #0f172a09;
+            }
+            nav {
+                padding: 4px;
+            }
+            nav button,
+            #expand {
+                height: 40px;
+                min-width: 40px;
+                font-size: 13px;
+                font-weight: 550;
+                border-radius: 30px;
+            }
+            #views button {
+                padding: 0 14px;
+            }
+            button:hover {
+                background: #eaf0f6;
+            }
+            nav [aria-pressed="true"] {
+                color: white;
+                background: var(--primary);
+            }
+            #spin[aria-pressed="true"] {
+                color: var(--primary);
+                background: var(--accent);
+            }
+
+            /* Product details */
+            .eyebrow {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 12px;
+                letter-spacing: 2px;
+                font-weight: 650;
+                text-transform: uppercase;
+            }
+            .eyebrow::before {
+                content: "";
+                width: 26px;
+                height: 3px;
+                background: var(--accent);
+            }
+            h1 {
+                font-size: clamp(38px, 3.8vw, 60px);
+                line-height: 1.05;
+                letter-spacing: -0.052em;
+                font-weight: 650;
+                color: var(--primary);
+                margin: 16px 0 12px;
+                max-width: 12ch;
+                text-wrap: balance;
+            }
+            #selection {
+                color: var(--muted);
+            }
+            .option-group {
+                margin-top: 26px;
+            }
+            h2 {
+                font-size: 15px;
+                font-weight: 600;
+                margin-bottom: 12px;
+            }
+            .options {
+                display: flex;
+                gap: 10px;
+            }
+            .options button {
+                position: relative;
+                flex: 1;
+                min-width: 0;
+                font-size: 14px;
+                font-weight: 550;
+                border: 1px solid var(--border);
+                border-radius: 14px;
+            }
+            .options button:hover {
+                background: var(--bg-secondary);
+                border-color: #94a3b8;
+            }
+            .options [aria-pressed="true"] {
+                border-color: var(--primary);
+                box-shadow: inset 0 0 0 0.5px var(--primary);
+                background: var(--bg-secondary);
+            }
+            .options [aria-pressed="true"]::after {
+                content: "";
+                position: absolute;
+                top: 9px;
+                right: 9px;
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: var(--accent);
+                box-shadow: inset 0 0 0 1px #0001;
+            }
+            #sizes button {
+                height: 92px;
+                flex-direction: column;
+            }
+            #sizes img {
+                height: 26px;
+                max-width: 78%;
+                object-fit: contain;
+                filter: drop-shadow(0 2px 2px #08142526);
+            }
+            #colors button {
+                height: 56px;
+            }
+            .swatch {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                box-shadow: inset 0 0 0 1px #0002;
+            }
+            #black .swatch {
+                background: linear-gradient(135deg, #46474a, #111);
+            }
+            #white .swatch {
+                background: linear-gradient(135deg, #fff, #e9e9e9);
+            }
+            .consultation {
+                margin-top: 30px;
+                height: 56px;
+                border-radius: 12px;
+                background: var(--accent);
+                font-size: 15px;
+                font-weight: 650;
+                text-decoration: none;
+            }
+            .consultation:hover {
+                background: #2ade60;
+            }
+
+            /* Expanded view */
+            .focus .switch-studio {
+                display: block;
+                max-width: none;
+                padding: 0;
+            }
+            .focus aside {
+                display: none;
+            }
+            .focus .stage {
+                height: 100dvh;
+                border-radius: 0;
+            }
+
+            /* Tablet and phone */
+
+            /* Responsive layouts */
+            @media (max-width: 960px) {
+                .switch-studio {
+                    display: block;
+                    padding: 16px;
+                    max-width: 710px;
+                    min-height: 0;
+                }
+                .stage {
+                    height: clamp(330px, 47dvh, 440px);
+                    border-radius: 20px;
+                }
+                .stage-header {
+                    padding-top: 14px;
+                }
+                footer {
+                    gap: 8px;
+                    padding-bottom: 14px;
+                }
+                aside {
+                    padding: 22px 6px 8px;
+                }
+                h1 {
+                    font-size: clamp(26px, 6.5vw, 34px);
+                    max-width: none;
+                    margin: 7px 0 5px;
+                }
+                .eyebrow {
+                    font-size: 10px;
+                }
+                #selection {
+                    font-size: 14px;
+                }
+                .option-group {
+                    margin-top: 16px;
+                }
+                h2 {
+                    margin-bottom: 7px;
+                    font-size: 14px;
+                }
+                #sizes button {
+                    height: 69px;
+                    gap: 5px;
+                }
+                #sizes img {
+                    height: 21px;
+                }
+                #colors button {
+                    height: 46px;
+                }
+                .consultation {
+                    margin-top: 19px;
+                    height: 48px;
+                }
+            }
+            @media (max-width: 570px) {
+                .toolbar {
+                    gap: 4px;
+                }
+                nav {
+                    padding: 3px;
+                }
+                nav button {
+                    min-width: 34px;
+                    height: 36px;
+                    font-size: 12px;
+                }
+                #views button {
+                    padding: 0 9px;
+                }
+                #guide {
+                    font-size: 12px;
+                }
+            }
+            @media (max-width: 370px) {
+                .switch-studio {
+                    padding: 8px;
+                }
+                nav button {
+                    min-width: 31px;
+                }
+                #views button {
+                    padding: 0 5px;
+                }
+            }
+
+            /* Combination selection */
+            .switch-studio {
+                padding: 22px clamp(22px, 4vw, 62px);
+                grid-template-columns: minmax(0, 1.5fr) minmax(370px, 1fr);
+                gap: clamp(28px, 4vw, 68px);
+            }
+            .stage {
+                position: sticky;
+                top: 18px;
+                height: clamp(520px, 85dvh, 760px);
+                align-self: center;
+            }
+            h1 {
+                max-width: none;
+                font-size: clamp(27px, 2.65vw, 41px);
+                margin: 7px 0 6px;
+            }
+            #selection {
+                font-size: 14px;
+                line-height: 1.5;
+            }
+            h2 {
+                margin-bottom: 8px;
+                font-size: 14px;
+            }
+            .option-group {
+                margin-top: 16px;
+            }
+            #sizes button {
+                height: 65px;
+                gap: 4px;
+            }
+            #sizes img {
+                height: 21px;
+            }
+            #sockets button {
+                height: 39px;
+                font-size: 13px;
+                border-radius: 10px;
+            }
+            #sockets button[aria-pressed="true"] {
+                background: var(--primary);
+                color: white;
+            }
+            #sockets button::after {
+                display: none;
+            }
+            #colors button {
+                height: 45px;
+            }
+            .layout-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+            }
+            #layoutName {
+                font-size: 13px;
+                color: var(--muted);
+            }
+            #combinations {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 7px;
+            }
+            #combinations button {
+                height: 66px;
+                gap: 5px;
+                flex-direction: column;
+                letter-spacing: 0.02em;
+                font-size: 12px;
+                border-radius: 10px;
+                font-variant-numeric: tabular-nums;
+            }
+            #combinations img {
+                height: 28px;
+                max-width: 74%;
+                border-radius: 2px;
+                object-fit: contain;
+                filter: drop-shadow(0 2px 2px #17203324);
+            }
+            #combinations button[aria-pressed="true"]::after {
+                top: 5px;
+                right: 5px;
+                width: 6px;
+                height: 6px;
+            }
+            #key {
+                font-size: 12px;
+                line-height: 1.45;
+                color: var(--muted);
+                margin: 7px 0 0;
+            }
+            .consultation {
+                height: 49px;
+                margin-top: 19px;
+            }
+            .focus .stage {
+                position: relative;
+                top: 0;
+            }
+            @media (max-width: 960px) {
+                .switch-studio {
+                    padding: 12px;
+                }
+                .stage {
+                    position: relative;
+                    top: 0;
+                    height: clamp(284px, 39dvh, 365px);
+                }
+                aside {
+                    padding: 14px 5px 7px;
+                }
+                .option-group {
+                    margin-top: 11px;
+                }
+                h1 {
+                    margin: 4px 0 5px;
+                    font-size: 26px;
+                }
+                #selection {
+                    font-size: 13px;
+                }
+                #sizes button {
+                    height: 52px;
+                    font-size: 13px;
+                }
+                #sizes img {
+                    height: 18px;
+                }
+                #combinations button {
+                    height: 58px;
+                    font-size: 11.5px;
+                    gap: 4px;
+                }
+                #combinations img {
+                    height: 24px;
+                }
+                #sockets button {
+                    height: 35px;
+                }
+                h2 {
+                    margin-bottom: 6px;
+                }
+                .consultation {
+                    margin-top: 13px;
+                }
+            }
+            @media (max-width: 370px) {
+                .switch-studio {
+                    padding: 7px;
+                }
+                #combinations button {
+                    font-size: 11px;
+                }
+                #sockets button {
+                    font-size: 12px;
+                }
+                .layout-row output {
+                    font-size: 12px;
+                }
+            }
+
+            /* Shared combination picker for phones and desktops */
+            #layoutDialog {
+                margin: auto;
+                width: min(94%, 430px);
+                padding: 16px;
+                border: 0;
+                border-radius: 18px;
+                color: var(--primary);
+                box-shadow: 0 16px 54px #0f172a33;
+            }
+            #layoutDialog::backdrop {
+                background: #0f172a66;
+            }
+            #layoutDialog header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 10px;
+            }
+            #layoutDialog h2 {
+                margin: 0;
+                font-size: 16px;
+            }
+            #layoutDialog button.close {
+                width: 36px;
+                height: 36px;
+                font-size: 24px;
+                border-radius: 50%;
+                background: #f1f5f9;
+            }
+            #layoutDialog p {
+                margin: 9px 0 0;
+                font-size: 12px;
+                color: var(--muted);
+            }
+            #layoutDialog #combinations button {
+                height: clamp(48px, 12dvh, 76px);
+            }
+            #layoutDialog #combinations img {
+                height: clamp(18px, 5dvh, 32px);
+            }
+            @media all {
+                #key,
+                #layoutName,
+                #layoutGrid {
+                    display: none;
+                }
+                .compact-picker {
+                    display: grid;
+                    grid-template-columns: 40px minmax(0, 1fr) 40px;
+                    gap: 6px;
+                }
+                .compact-picker button {
+                    height: 42px;
+                    border: 1px solid #d5dde8;
+                    border-radius: 10px;
+                    font-size: 14px;
+                    font-weight: 600;
+                }
+                #chooseLayout {
+                    gap: 6px;
+                    font-variant-numeric: tabular-nums;
+                }
+                #chooseLayout svg {
+                    width: 15px;
+                }
+                #position {
+                    font-size: 12px;
+                    color: var(--muted);
+                    font-weight: 450;
+                }
+            }
+            @media (min-width: 961px) {
+                .compact-picker {
+                    grid-template-columns: 48px 1fr 48px;
+                    gap: 10px;
+                }
+                .compact-picker button {
+                    height: 46px;
+                }
+                #chooseLayout {
+                    gap: 12px;
+                }
+                #position {
+                    font-size: 13px;
+                }
+                #sizes img {
+                    display: none;
+                }
+                #sizes button {
+                    height: 45px;
+                }
+            }
+            @media (max-width: 960px), (max-height: 650px) {
+                .option-group {
+                    margin-top: 10px;
+                }
+                h2 {
+                    margin: 0 0 4px;
+                    font-size: 13px;
+                }
+                .consultation {
+                    margin-top: 10px;
+                }
+            }
+            @media (max-width: 960px) {
+                .switch-studio {
+                    --edge: clamp(8px, 3.1vw, 16px);
+                    --gap: clamp(5px, 1.22dvh, 10px);
+                    height: 100dvh;
+                    min-height: 0;
+                    display: flex;
+                    flex-direction: column;
+                    padding: 6px var(--edge) max(8px, env(safe-area-inset-bottom));
+                    gap: var(--gap);
+                    max-width: 570px;
+                }
+                .stage {
+                    flex: 1 1 auto;
+                    height: auto;
+                    min-height: 146px;
+                    width: 100%;
+                    border-radius: 17px;
+                }
+                .stage-header {
+                    position: absolute;
+                    inset: 7px 8px auto 12px;
+                    padding: 0;
+                    z-index: 1;
+                    pointer-events: none;
+                }
+                .brand {
+                    font-size: 17px;
+                    letter-spacing: -0.6px;
+                }
+                .brand span,
+                .eyebrow,
+                #guide,
+                #sizes img {
+                    display: none;
+                }
+                #expand {
+                    pointer-events: auto;
+                    width: 35px;
+                    height: 35px;
+                    min-width: 35px;
+                }
+                footer {
+                    padding: 0 0 7px;
+                    gap: 0;
+                }
+                .toolbar {
+                    gap: 5px;
+                }
+                nav {
+                    padding: 3px;
+                }
+                nav button {
+                    height: 35px;
+                    min-width: 34px;
+                    font-size: 12px;
+                }
+                #views button {
+                    padding: 0 8px;
+                }
+                aside {
+                    width: 100%;
+                    padding: 0;
+                }
+                h1 {
+                    margin: 0;
+                    font-size: clamp(20px, 5.9vw, 26px);
+                    line-height: 1.14;
+                }
+                #selection {
+                    margin-top: 3px;
+                    font-size: 12px;
+                    line-height: 1.25;
+                }
+                .option-group {
+                    margin-top: var(--gap);
+                }
+                h2 {
+                    font-size: 12px;
+                    margin-bottom: 3px;
+                    line-height: 1.25;
+                }
+                .options {
+                    gap: 6px;
+                }
+                #sizes button,
+                #sockets button,
+                #colors button,
+                .compact-picker button {
+                    height: clamp(34px, 5.5dvh, 43px);
+                    border-radius: 10px;
+                    font-size: 13px;
+                }
+                #colors button {
+                    gap: 7px;
+                }
+                .swatch {
+                    width: 17px;
+                    height: 17px;
+                }
+                .options [aria-pressed="true"]::after {
+                    top: 5px;
+                    right: 5px;
+                    width: 6px;
+                    height: 6px;
+                }
+                .consultation {
+                    height: clamp(38px, 6dvh, 46px);
+                    margin-top: var(--gap);
+                    font-size: 14px;
+                    border-radius: 10px;
+                }
+                /* Reserve the lower right for the host page's floating buttons. */
+                .embedded #choiceBlock,
+                .embedded #colourBlock,
+                .embedded #consult {
+                    margin-right: var(--contact-space, 80px);
+                }
+                .embedded #layoutDialog {
+                    margin-top: clamp(10px, 12dvh, 98px);
+                }
+                #field {
+                    touch-action: pan-y;
+                }
+                .focus #field {
+                    touch-action: none;
+                }
+            }
+            @media (max-width: 370px) {
+                .toolbar {
+                    gap: 3px;
+                }
+                #views button {
+                    padding: 0 5px;
+                }
+                nav button {
+                    min-width: 31px;
+                }
+                #chooseLayout {
+                    gap: 3px;
+                    font-size: 12px;
+                }
+                .compact-picker {
+                    grid-template-columns: 34px 1fr 34px;
+                    gap: 4px;
+                }
+                .consultation {
+                    gap: 5px;
+                    font-size: 13px;
+                }
+            }
+            @media (max-width: 960px) and (max-height: 610px) {
+                .switch-studio {
+                    --gap: 5px;
+                }
+                .option-group {
+                    display: grid;
+                    grid-template-columns: 69px 1fr;
+                    align-items: center;
+                }
+                h2 {
+                    margin: 0;
+                    font-size: 11px;
+                }
+                #choiceBlock {
+                    display: block;
+                }
+                #choiceBlock h2 {
+                    margin: 0 0 3px;
+                }
+                #colourBlock {
+                    display: block;
+                }
+                #colourBlock h2 {
+                    display: none;
+                }
+                .embedded #socketsBlock {
+                    margin-right: var(--contact-space, 80px);
+                    display: block;
+                }
+                .embedded #socketsBlock h2 {
+                    display: none;
+                }
+                .brand {
+                    visibility: hidden;
+                }
+            }
+            @media (min-width: 961px) and (max-height: 650px) {
+                .switch-studio {
+                    padding-top: 10px;
+                    padding-bottom: 10px;
+                }
+                .stage {
+                    min-height: 0;
+                    height: 90dvh;
+                }
+                #sizes button {
+                    height: 48px;
+                }
+                h1 {
+                    font-size: 28px;
+                }
+            }
+            @media (min-width: 640px) and (max-width: 960px) and (max-height: 550px) {
+                .switch-studio {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 12px;
+                    max-width: none;
+                }
+                .stage {
+                    height: 95dvh;
+                }
+                .toolbar {
+                    gap: 2px;
+                }
+                nav button {
+                    min-width: 30px;
+                }
+                #views button {
+                    padding: 0 4px;
+                }
+                #selection {
+                    font-size: 11px;
+                }
+                .embedded #layoutDialog {
+                    margin: auto;
+                }
+            }
+            @media (min-width: 961px) and (min-height: 651px) and (max-height: 810px) {
+                .switch-studio {
+                    padding-block: 9px;
+                }
+                .option-group {
+                    margin-top: 9px;
+                }
+                h1 {
+                    font-size: 29px;
+                }
+                h2 {
+                    margin-bottom: 4px;
+                }
+                #sizes button {
+                    height: 48px;
+                }
+                #combinations button {
+                    height: clamp(45px, 7.6dvh, 59px);
+                    gap: 2px;
+                }
+                #combinations img {
+                    height: 22px;
+                }
+                .consultation {
+                    margin-top: 10px;
+                    height: 42px;
+                }
+            }
+
+            @media (min-width: 961px) and (max-height: 850px) {
+                .embedded #bezelBlock:not([hidden]) ~ #consult {
+                    margin-right: var(--contact-space, 80px);
+                    width: auto;
+                }
+            }
+            #bezelBlock {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            #bezelBlock h2 {
+                margin: 0;
+            }
+            #bezels {
+                flex: 1;
+                gap: 5px;
+            }
+            #bezels button {
+                height: 44px;
+                border-radius: 10px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                font-size: 12px;
+                padding: 0;
+            }
+            #bezels button:before {
+                content: "";
+                width: 23px;
+                height: 7px;
+                border-radius: 8px;
+                background: linear-gradient(155deg, #fff5, transparent 58%), var(--metal);
+                box-shadow: inset 0 0 0 1px #0002;
+            }
+            #bezels button[aria-pressed="true"]:after {
+                width: 5px;
+                height: 5px;
+                right: 3px;
+                top: 4px;
+            }
+            @media (max-width: 960px) {
+                .embedded #bezelBlock {
+                    margin-right: var(--contact-space, 80px);
+                }
+                #bezelBlock {
+                    gap: 5px;
+                }
+                #bezels {
+                    gap: 3px;
+                }
+                #bezels button {
+                    height: 39px;
+                    font-size: 11px;
+                }
+                .switch-studio:has(#bezelBlock:not([hidden])) {
+                    --gap: clamp(4px, 1dvh, 8px);
+                }
+            }
+            @media (max-width: 960px) and (max-height: 670px) {
+                .switch-studio:has(#bezelBlock:not([hidden])) {
+                    --gap: 4px;
+                }
+                body:has(#bezelBlock:not([hidden])) #colourBlock h2 {
+                    display: none;
+                }
+                #bezels button {
+                    height: 34px;
+                }
+            }
+
+            @media (max-width: 960px) and (max-height: 515px) {
+                .stage {
+                    min-height: 118px;
+                }
+                .switch-studio {
+                    padding-block: 3px;
+                }
+                #sizes button,
+                #colors button,
+                #sockets button,
+                .compact-picker button,
+                #bezels button {
+                    height: 32px;
+                }
+                .consultation {
+                    height: 34px;
+                }
+            }
+            @media (min-width: 961px) and (max-height: 685px) {
+                .switch-studio {
+                    padding-block: 5px;
+                }
+                .option-group {
+                    margin-top: 6px;
+                }
+                #sizes button,
+                #colors button,
+                #sockets button,
+                .compact-picker button,
+                #bezels button {
+                    height: 38px;
+                }
+            }
+
+            /* Paired arrow selectors */
+            .paired.option-group {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+                align-items: start;
+            }
+            .paired h2 {
+                margin: 0 0 6px;
+            }
+            .stepper {
+                border: 1px solid #d5dde8;
+                border-radius: 11px;
+                display: grid;
+                grid-template-columns: min(25%, 42px) 1fr min(25%, 42px);
+                height: 46px;
+                align-items: stretch;
+                overflow: hidden;
+            }
+            .stepper button {
+                padding: 0;
+                background: transparent;
+                border-radius: 0;
+                height: 100%;
+                width: 100%;
+            }
+            .stepper button:hover:not(:disabled),
+            .current:hover {
+                background: #f2f6fa;
+            }
+            .stepper:focus-within {
+                outline: 2px solid #455671;
+                outline-offset: 1px;
+            }
+            .stepper button:disabled {
+                opacity: 0.26;
+                cursor: default;
+            }
+            .stepper svg {
+                width: 17px;
+                height: 17px;
+            }
+            .current {
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                white-space: nowrap;
+                font-size: 14px;
+                font-weight: 550;
+            }
+            .current select {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                opacity: 0;
+                cursor: pointer;
+                font: inherit;
+            }
+            .current i {
+                display: none;
+            }
+            .finishes i {
+                display: block;
+                width: 15px;
+                height: 15px;
+                border-radius: 50%;
+                background: linear-gradient(145deg, #ffffff50, transparent 70%), var(--tone);
+                box-shadow: inset 0 0 0 1px #0002;
+            }
+            @media (min-width: 961px) and (max-height: 850px) {
+                .embedded #consult {
+                    margin-right: var(--contact-space, 80px);
+                    width: auto;
+                }
+            }
+            @media (max-width: 960px) {
+                .paired.option-group {
+                    gap: 7px;
+                }
+                .paired h2 {
+                    margin-bottom: 4px;
+                    font-size: 12px;
+                }
+                .embedded .finishes {
+                    margin-right: var(--contact-space, 80px);
+                }
+                .stepper {
+                    height: clamp(35px, 5.5dvh, 43px);
+                    border-radius: 9px;
+                }
+                .current {
+                    font-size: 12px;
+                    gap: 4px;
+                }
+                .finishes i {
+                    width: 11px;
+                    height: 11px;
+                }
+                .stepper svg {
+                    width: 15px;
+                }
+                .finishes .stepper {
+                    grid-template-columns: min(23%, 37px) 1fr min(23%, 37px);
+                }
+            }
+            @media (max-width: 355px), (max-width: 960px) and (max-height: 550px) {
+                .current {
+                    font-size: 11px;
+                    gap: 3px;
+                }
+                .finishes i {
+                    width: 9px;
+                    height: 9px;
+                }
+                .stepper {
+                    height: 34px;
+                }
+            }
+        </style>
+        <!-- Visible content -->
+
+        <main class="switch-studio">
+            <!-- 3D PRODUCT VIEW -->
+            <section
+                class="stage"
+                aria-label="Interactive switch preview"
+            >
+                <header class="stage-header">
+                    <span class="brand"><span>3D View</span></span>
+                    <button
+                        id="expand"
+                        title="Expand view"
+                    ></button>
+                </header>
+
+                <!-- The renderer inserts the 3D canvas here -->
+                <div
+                    id="field"
+                    tabindex="0"
+                    role="group"
+                    aria-label="Switch model. Use the arrow keys to rotate and plus or minus to zoom."
+                >
+                    <div id="shadow"></div>
+                    <img
+                        id="fallback"
+                        alt="Switch preview"
+                        hidden
+                    />
+                </div>
+
+                <!-- CAMERA CONTROLS -->
+                <footer>
+                    <div id="guide"></div>
+                    <div class="toolbar">
+                        <nav
+                            id="views"
+                            aria-label="Camera angle"
+                        >
+                            <button>Front</button>
+                            <button>Side</button>
+                            <button>Back</button>
+                        </nav>
+                        <nav aria-label="Zoom">
+                            <button
+                                id="minus"
+                                title="Zoom out"
+                            ></button>
+                            <button
+                                id="plus"
+                                title="Zoom in"
+                            ></button>
+                        </nav>
+                        <nav aria-label="Rotation">
+                            <button
+                                id="spin"
+                                title="Auto rotate"
+                            ></button>
+                            <button
+                                id="reset"
+                                title="Reset view"
+                            ></button>
+                        </nav>
+                    </div>
+                </footer>
+            </section>
+
+            <!-- SWITCH CONFIGURATION -->
+
+            <!-- Product settings -->
+            <aside aria-label="Switch configuration">
+                <span class="eyebrow">Coved series</span>
+                <h1>Smart Touch Switches</h1>
+                <p
+                    id="selection"
+                    aria-live="polite"
+                ></p>
+
+                <section class="option-group paired">
+                    <div>
+                        <h2><label for="sizes">Module size</label></h2>
+                        <div class="stepper">
+                            <button aria-label="Previous module size">
+                                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+                            </button>
+                            <div class="current">
+                                <i aria-hidden="true"></i>
+                                <span></span>
+                                <select id="sizes">
+                                    <option>2M</option>
+                                    <option>4M</option>
+                                    <option>6/8M</option>
+                                </select>
+                            </div>
+                            <button aria-label="Next module size">
+                                <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <h2><label for="sockets">Sockets</label></h2>
+                        <div class="stepper">
+                            <button aria-label="Previous sockets">
+                                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+                            </button>
+                            <div class="current">
+                                <i aria-hidden="true"></i>
+                                <span></span>
+                                <select id="sockets">
+                                    <option>None</option>
+                                    <option>1 socket</option>
+                                    <option>2 sockets</option>
+                                </select>
+                            </div>
+                            <button aria-label="Next sockets">
+                                <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                <section
+                    class="option-group"
+                    id="choiceBlock"
+                >
+                    <div class="layout-row">
+                        <h2>Combination</h2>
+                        <output id="layoutName"></output>
+                    </div>
+                    <div class="compact-picker">
+                        <button
+                            id="prevLayout"
+                            aria-label="Previous combination"
+                        >
+                            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+                        </button>
+                        <button
+                            id="chooseLayout"
+                            aria-haspopup="dialog"
+                            aria-label="Choose combination"
+                        >
+                            <span id="modelCode"></span>
+                            <span id="position"></span>
+                            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg>
+                        </button>
+                        <button
+                            id="nextLayout"
+                            aria-label="Next combination"
+                        >
+                            <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+                        </button>
+                    </div>
+                    <div id="layoutGrid">
+                        <div
+                            class="options"
+                            id="combinations"
+                            role="group"
+                            aria-label="Switch combinations"
+                        ></div>
+                    </div>
+                    <p id="key">Code order: switches + fans + curtains + sockets (U)</p>
+                </section>
+
+                <section class="option-group paired finishes">
+                    <div>
+                        <h2><label for="colors">Faceplate</label></h2>
+                        <div class="stepper">
+                            <button aria-label="Previous faceplate">
+                                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+                            </button>
+                            <div class="current">
+                                <i aria-hidden="true"></i>
+                                <span></span>
+                                <select id="colors">
+                                    <option>Black</option>
+                                    <option>White</option>
+                                </select>
+                            </div>
+                            <button aria-label="Next faceplate">
+                                <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <h2><label for="bezels">Bezel</label></h2>
+                        <div class="stepper">
+                            <button aria-label="Previous bezel">
+                                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+                            </button>
+                            <div class="current">
+                                <i aria-hidden="true"></i>
+                                <span></span>
+                                <select id="bezels">
+                                    <option>Gold</option>
+                                    <option>Black</option>
+                                    <option>White</option>
+                                    <option>Grey</option>
+                                </select>
+                            </div>
+                            <button aria-label="Next bezel">
+                                <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                <!-- WhatsApp opens with the selected configuration -->
+                <a
+                    class="consultation"
+                    id="consult"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Book Free Consultation
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M5 19 19 5M6 5h13v13" />
+                    </svg>
+                </a>
+            </aside>
+        </main>
+
+        <!-- Combination picker -->
+        <dialog
+            id="layoutDialog"
+            aria-labelledby="pickerTitle"
+        >
+            <header>
+                <h2 id="pickerTitle">Choose combination</h2>
+                <button
+                    class="close"
+                    aria-label="Close combinations"
+                >
+                    ×
+                </button>
+            </header>
+            <div id="pickerGrid"></div>
+            <p>Switches + fans + curtains + sockets (U)</p>
+        </dialog>
+
+        <!-- Interactive behaviour -->
+        <script src="ASSET_engine"></script>
+        <script>
+            "use strict";
+            // Change this number to update the consultation link.
+            const whatsAppNumber = "919940171945";
+
+            // Initialise the switch studio.
+            function startViewer() {
+                const T = GnlThree;
+                const { RoundedBoxGeometry } = T;
+                // Initial settings can be supplied in the iframe URL.
+                const $ = (s) => document.querySelector(s),
+                    field = $("#field"),
+                    params = new URLSearchParams(parent.location.search);
+                const sizes = [2, 4, 8],
+                    finishes = ["black", "white"],
+                    angles = ["front", "side", "back"];
+                let size = sizes.includes(+params.get("module")) ? +params.get("module") : 4;
+                let color = params.get("color") === "white" ? "white" : "black";
+                // Every row is a socket count. Each ID identifies a front view in the catalogue.
+                const catalogue = {
+                    2: [[2, 0, 1, 4, 3]],
+                    4: [
+                        [11, 5, 6, 12, 7, 8, 13, 9, 14],
+                        [15, 16, 17, 18, 10],
+                    ],
+                    8: [
+                        [32, 26, 33, 34, 20, 21, 27, 28, 22],
+                        [23, 29, 30, 19, 24, 25, 35, 31, 36],
+                        [2, 0, 1, 4, 3],
+                    ],
+                };
+                const moduleName = (n) => (n === 8 ? "6/8M" : n + "M");
+                const savedSockets = { 2: 0, 4: 0, 8: 0 };
+                const savedModels = {};
+                if (params.get("module") === "6") size = 8;
+                const requestedSockets = Number(params.get("sockets"));
+                if (catalogue[size][requestedSockets]) savedSockets[size] = requestedSockets;
+
+                // Calculate the choices available for this module and socket count.
+                function optionsFor(n, s) {
+                    const ids = catalogue[n][s];
+                    const pairs =
+                        ids.length === 5
+                            ? [
+                                  [0, 0],
+                                  [0, 1],
+                                  [1, 0],
+                                  [1, 1],
+                                  [0, 2],
+                              ]
+                            : [
+                                  [0, 0],
+                                  [0, 1],
+                                  [0, 2],
+                                  [1, 0],
+                                  [1, 1],
+                                  [1, 2],
+                                  [2, 0],
+                                  [2, 1],
+                                  [2, 2],
+                              ];
+                    const capacity = ids.length === 5 ? 4 : n === 8 && s === 0 ? 10 : 8;
+                    return ids.map((id, i) => {
+                        const [fans, curtains] = pairs[i];
+                        const switches = capacity - 2 * fans - 2 * curtains;
+                        const summary = [
+                            [switches, "switch", "switches"],
+                            [fans, "fan", "fans"],
+                            [curtains, "curtain", "curtains"],
+                            [s, "socket", "sockets"],
+                        ]
+                            .filter(([number]) => number)
+                            .map(
+                                ([number, one, many]) => number + " " + (number === 1 ? one : many),
+                            )
+                            .join(" · ");
+                        const code = [switches, fans, curtains, s].join("+") + "U";
+                        const texture = color + n + (!s && !i ? "" : "_" + id);
+                        return { code, summary, texture };
+                    });
+                }
+                const currentGroup = () => size + "-" + savedSockets[size];
+                const modelIndex = () => savedModels[currentGroup()] || 0;
+                const active = () => optionsFor(size, savedSockets[size])[modelIndex()];
+                const bezelNames = ["Gold", "Black", "White", "Grey"];
+                const metals = [0xe7bd6d, 0x242425, 0xfafafa, 0x717173];
+                let bezel = 0;
+                const requestedModel = (params.get("model") || "").replaceAll(" ", "+");
+                savedModels[currentGroup()] = Math.max(
+                    0,
+                    optionsFor(size, savedSockets[size]).findIndex(
+                        (v) => v.code === requestedModel,
+                    ),
+                );
+                const url = (key) => window.switchImages?.[key] || "gnl-3d/images/" + key + ".webp";
+                const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                let yaw = -0.37,
+                    pitch = 0.16,
+                    zoom = 1,
+                    auto = params.get("spin") === "1" && !reduced,
+                    goal = null;
+                const svg = (d) =>
+                    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+                const icons = {
+                    expand: "M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5",
+                    minus: "M5 12h14",
+                    plus: "M5 12h14M12 5v14",
+                    spin: "M19 9a8 8 0 1 0 0 7M19 4v5h-5M10 9l5 3-5 3z",
+                    reset: "M4 10a8 8 0 1 1 1 7M4 5v5h5",
+                };
+                for (const [id, d] of Object.entries(icons)) {
+                    const btn = $("#" + id);
+                    btn.innerHTML = svg(d);
+                    btn.setAttribute("aria-label", btn.title);
+                }
+                $("#guide").innerHTML =
+                    svg("M7 7C-1 9 0 16 12 16s13-7 5-9M9 13l3 3-3 3M12 4v6") +
+                    "Drag to rotate · Ctrl + scroll or pinch to zoom";
+                // Studio lighting and renderer
+                const scene = new T.Scene(),
+                    camera = new T.PerspectiveCamera(30, 1, 0.01, 40),
+                    body = new T.Group();
+                scene.add(body, new T.HemisphereLight(0xffffff, 0xe9e2d8, 1.65));
+                for (const [x, y, z, p] of [
+                    [-3, 5, 3, 2.1],
+                    [3, 2, -4, 1.8],
+                    [1, -3, 1, 0.5],
+                ]) {
+                    const light = new T.DirectionalLight(0xffffff, p);
+                    light.position.set(x, y, z);
+                    scene.add(light);
+                }
+                let renderer;
+                try {
+                    renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+                    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+                    field.append(renderer.domElement);
+                } catch (e) {
+                    $("#fallback").hidden = false;
+                    $("#shadow").hidden = true;
+                    $("#spin").hidden = true;
+                    auto = false;
+                    $("#guide").textContent = "Image preview · Enable WebGL for 3D";
+                }
+                const cache = {},
+                    loader = new T.TextureLoader();
+                function photo(key) {
+                    if (!cache[key]) {
+                        const t = loader.load(url(key), () => invalidate());
+                        t.colorSpace = T.SRGBColorSpace;
+                        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                        cache[key] = t;
+                    }
+                    return cache[key];
+                }
+                function box(w, h, d, x, y, z, c, r = 0.006) {
+                    const mat = new T.MeshStandardMaterial({
+                        color: c,
+                        roughness: 0.43,
+                        metalness: 0.17,
+                    });
+                    const obj = new T.Mesh(new RoundedBoxGeometry(w, h, d, 2, r), mat);
+                    obj.position.set(x, y, z);
+                    body.add(obj);
+                    return obj;
+                }
+                // Rounded outline with separate front and edge materials. Units relative to plate height.
+                function plate(w, h, r, z, depth, c, texture, back = false, crop = [0, 0, 1, 1]) {
+                    const shape = new T.Shape(),
+                        a = w / 2,
+                        b = h / 2;
+                    shape.moveTo(-a + r, -b);
+                    shape.lineTo(a - r, -b);
+                    shape.quadraticCurveTo(a, -b, a, -b + r);
+                    shape.lineTo(a, b - r);
+                    shape.quadraticCurveTo(a, b, a - r, b);
+                    shape.lineTo(-a + r, b);
+                    shape.quadraticCurveTo(-a, b, -a, b - r);
+                    shape.lineTo(-a, -b + r);
+                    shape.quadraticCurveTo(-a, -b, -a + r, -b);
+                    const geo = new T.ExtrudeGeometry(shape, {
+                        depth,
+                        bevelThickness: 0.004,
+                        bevelSize: 0.004,
+                        bevelSegments: 3,
+                        curveSegments: 7,
+                    });
+                    const metal = new T.MeshStandardMaterial({
+                        color: c,
+                        roughness: 0.32,
+                        metalness: 0.24,
+                    });
+                    const rim = new T.Mesh(geo, metal);
+                    rim.position.z = z;
+                    body.add(rim);
+                    if (!texture) return;
+                    const g = new T.ShapeGeometry(shape, 12),
+                        { position, uv } = g.attributes;
+                    for (let i = 0; i < uv.count; i++)
+                        uv.setXY(
+                            i,
+                            crop[0] + crop[2] * (position.getX(i) / w + 0.5),
+                            crop[1] + crop[3] * (position.getY(i) / h + 0.5),
+                        );
+                    const panel = new T.Mesh(g, new T.MeshBasicMaterial({ map: photo(texture) }));
+                    panel.position.z = back ? z - 0.0046 : z + depth + 0.0046;
+                    if (back) panel.rotation.y = Math.PI;
+                    body.add(panel);
+                    if (!back) {
+                        const film = new T.Mesh(
+                            g.clone(),
+                            new T.MeshPhongMaterial({
+                                color: 0x000000,
+                                specular: 0xbdbdbd,
+                                shininess: 34,
+                                transparent: true,
+                                opacity: 0.19,
+                                blending: T.AdditiveBlending,
+                                depthWrite: false,
+                            }),
+                        );
+                        film.position.z = panel.position.z + 0.0003;
+                        body.add(film);
+                    }
+                }
+                let width;
+                // Assemble the faceplate, housing and terminals.
+                function build() {
+                    width = { 2: 1, 4: 1.565, 8: 2.64 }[size];
+                    if (!renderer) {
+                        fallbackView();
+                        return;
+                    }
+                    for (const mesh of [...body.children]) {
+                        body.remove(mesh);
+                        mesh.material.dispose();
+                        mesh.geometry.dispose();
+                    }
+                    const blackFace = color === "black",
+                        rim = metals[bezel],
+                        edge = blackFace ? 0x292929 : 0xdcdcdc;
+                    const w = width;
+                    plate(w, 1, 0.052, -0.042, 0.062, rim);
+                    // Fit the glass inside a uniform bezel for every module width.
+                    const inset = 0.02376 / w;
+                    plate(w - 0.042, 0.958, 0.036, 0.023, 0.015, edge, active().texture, false, [
+                        inset,
+                        0.022,
+                        1 - 2 * inset,
+                        0.956,
+                    ]);
+                    plate(
+                        w - 0.065,
+                        0.925,
+                        0.043,
+                        -0.076,
+                        0.028,
+                        0x242425,
+                        "rear" + size,
+                        true,
+                        [0.04, 0.05, 0.92, 0.9],
+                    );
+                    const bw = { 2: 0.64, 4: 1.11, 8: 1.48 }[size],
+                        bh = 0.69;
+                    box(bw + 0.035, bh + 0.025, 0.04, 0, 0, -0.098, 0x202022);
+                    box(bw, bh, 0.255, 0, 0, -0.24, 0x313133, 0.016);
+                    plate(
+                        bw - 0.012,
+                        bh - 0.012,
+                        0.017,
+                        -0.37,
+                        0.008,
+                        0x303032,
+                        "rear" + size,
+                        true,
+                        [(1 - bw / w) / 2, 0.155, bw / w, 0.69],
+                    );
+                    for (const sign of [-1, 1]) {
+                        box(0.035, 0.31, 0.27, (sign * bw) / 2, 0, -0.22, 0x252525);
+                        for (let j = 0; j < 6; j++)
+                            box(
+                                0.005,
+                                0.22,
+                                0.012,
+                                sign * (bw / 2 + 0.018),
+                                0,
+                                -0.13 - j * 0.036,
+                                0x151515,
+                            );
+                    }
+                    const count = { 2: 7, 4: 12, 8: 16 }[size];
+                    for (let j = 0; j < count; j++) {
+                        const x = (j - (count - 1) / 2) * 0.073;
+                        box(0.061, 0.007, 0.079, x, bh / 2, -0.265, 0x101411);
+                        const screw = new T.Mesh(
+                            new T.CylinderGeometry(0.022, 0.022, 0.006, 16),
+                            new T.MeshStandardMaterial({ color: 0xc6bb63 }),
+                        );
+                        screw.position.set(x, bh / 2 + 0.005, -0.265);
+                        body.add(screw);
+                        box(0.031, 0.004, 0.005, x, bh / 2 + 0.009, -0.265, 0x474535);
+                    }
+                    body.children.forEach((o) => (o.position.z += 0.095));
+                    invalidate();
+                }
+                function fallbackView() {
+                    const img = $("#fallback"),
+                        back = Math.cos(yaw) < 0;
+                    img.src = url(back ? "rear" + size : active().texture);
+                    img.style.boxShadow = !back ? "0 0 0 4px #" + metals[bezel].toString(16) : "";
+                    img.style.transform = "scale(" + zoom + ")";
+                    if (!renderer) $("#views").children[1].disabled = true;
+                }
+                function select(group, index) {
+                    [...$(group).children].forEach((b, i) =>
+                        b.setAttribute("aria-pressed", i === index),
+                    );
+                }
+                // Synchronise the module, colour and consultation link.
+                const dialog = $("#layoutDialog");
+                const compact = matchMedia("(max-width: 960px), (max-height: 650px)");
+
+                if (params.get("contacts") === "0")
+                    document.body.style.setProperty("--contact-space", "0px");
+                $("#chooseLayout").onclick = () => {
+                    $("#pickerGrid").append($("#combinations"));
+                    dialog.showModal();
+                    $("#combinations").children[modelIndex()].focus();
+                };
+                dialog.onclose = () => $("#layoutGrid").append($("#combinations"));
+                dialog.querySelector(".close").onclick = () => dialog.close();
+                dialog.onclick = (e) => {
+                    if (e.target === dialog) dialog.close();
+                };
+                compact.addEventListener("change", () => {
+                    if (dialog.open) dialog.close();
+                });
+                function stepLayout(direction) {
+                    const count = optionsFor(size, savedSockets[size]).length;
+                    savedModels[currentGroup()] = (modelIndex() + direction + count) % count;
+                    changeFace();
+                }
+                $("#prevLayout").onclick = () => stepLayout(-1);
+                $("#nextLayout").onclick = () => stepLayout(1);
+                function showStep(id, index, count, tones) {
+                    const menu = $(id),
+                        center = menu.parentElement;
+                    while (menu.options.length > count) menu.remove(menu.options.length - 1);
+                    while (menu.options.length < count)
+                        menu.add(new Option(menu.options.length === 1 ? "1 socket" : "2 sockets"));
+                    menu.selectedIndex = index;
+                    center.querySelector("span").textContent = menu.options[index].text;
+                    if (tones) center.style.setProperty("--tone", tones[index]);
+                    menu.disabled =
+                        center.previousElementSibling.disabled =
+                        center.nextElementSibling.disabled =
+                            count === 1;
+                }
+                function update() {
+                    const s = savedSockets[size],
+                        models = optionsFor(size, s),
+                        current = active();
+                    const finish = color === "black" ? "Black" : "White";
+                    showStep("#sizes", sizes.indexOf(size), 3);
+                    showStep("#sockets", s, catalogue[size].length);
+                    showStep("#colors", finishes.indexOf(color), 2, ["#232323", "#fff"]);
+                    showStep("#bezels", bezel, 4, ["#d4a556", "#222", "#fff", "#737373"]);
+                    const trim = " · " + bezelNames[bezel] + " bezel";
+                    $("#selection").textContent =
+                        moduleName(size) + " · " + finish + " · " + current.summary + trim;
+                    $("#layoutName").textContent =
+                        (size === 8 && s === 0 ? 10 : models.length === 5 ? 4 : 8) +
+                        " touch" +
+                        (s ? " + " + s + (s === 1 ? " socket" : " sockets") : "");
+                    $("#modelCode").textContent = current.code;
+                    $("#position").textContent = modelIndex() + 1 + "/" + models.length;
+                    $("#chooseLayout").setAttribute(
+                        "aria-label",
+                        "Choose combination, " + current.summary,
+                    );
+                    const grid = $("#combinations");
+                    const hadFocus = grid.contains(document.activeElement);
+                    if (grid.dataset.group !== currentGroup() + color) {
+                        grid.dataset.group = currentGroup() + color;
+                        grid.replaceChildren(
+                            ...models.map((m, i) => {
+                                const b = document.createElement("button");
+                                b.title = m.summary;
+                                b.setAttribute("aria-label", m.code + " — " + m.summary);
+                                const img = new Image();
+                                img.src = url(m.texture);
+                                img.alt = "";
+                                b.append(img, document.createTextNode(m.code));
+                                b.onclick = () => {
+                                    savedModels[currentGroup()] = i;
+                                    if (dialog.open) dialog.close();
+                                    changeFace();
+                                };
+                                return b;
+                            }),
+                        );
+                    }
+                    select("#combinations", modelIndex());
+                    if (hadFocus) grid.children[modelIndex()].focus({ preventScroll: true });
+                    $("#consult").href =
+                        "https://wa.me/" +
+                        whatsAppNumber +
+                        "?text=" +
+                        encodeURIComponent(
+                            "Hello GNL, I would like a free consultation for the " +
+                                moduleName(size) +
+                                " " +
+                                finish.toLowerCase() +
+                                " Coved smart switch.\nModel " +
+                                current.code +
+                                "\n" +
+                                current.summary +
+                                trim,
+                        );
+                    // Keep memory bounded even after inspecting every layout on a phone.
+                    for (const k of Object.keys(cache))
+                        if (k !== current.texture && k !== "rear" + size) {
+                            cache[k].dispose();
+                            delete cache[k];
+                        }
+                    build();
+                }
+                function changeFace() {
+                    if (renderer) {
+                        spin(false);
+                        view(3);
+                    } else {
+                        yaw = 0;
+                        select("#views", 0);
+                    }
+                    scale(1);
+                    update();
+                }
+                let frame = 0,
+                    previous = 0;
+                function invalidate() {
+                    if (!frame) frame = requestAnimationFrame(draw);
+                }
+                // Render only when the view changes or auto rotation is active.
+                function draw(time) {
+                    frame = 0;
+                    if (frameElement.hidden) return;
+                    const dt = Math.min(0.05, (time - previous) / 1000);
+                    previous = time;
+                    if (auto) yaw -= dt * 0.46;
+                    if (goal) {
+                        const f = reduced ? 1 : 1 - Math.exp(-dt * 10);
+                        yaw += (goal[0] - yaw) * f;
+                        pitch += (goal[1] - pitch) * f;
+                        if (Math.abs(goal[0] - yaw) + Math.abs(goal[1] - pitch) < 0.001) {
+                            [yaw, pitch] = goal;
+                            goal = null;
+                        }
+                    }
+                    if (!renderer) {
+                        fallbackView();
+                        return;
+                    }
+                    const a = field.clientWidth / Math.max(1, field.clientHeight);
+                    const extent = Math.max(
+                        1 / (innerWidth <= 960 ? 0.73 : 0.66),
+                        width / (a * (size === 2 ? 0.62 : size === 4 ? 0.74 : 0.81)),
+                    );
+                    camera.position.z = extent / (2 * Math.tan(Math.PI / 12)) + 0.15;
+                    camera.zoom = zoom;
+                    camera.aspect = a;
+                    camera.updateProjectionMatrix();
+                    body.rotation.set(pitch, yaw, 0, "XYZ");
+                    renderer.render(scene, camera);
+                    const span =
+                        (width * Math.abs(Math.cos(yaw)) + 0.4 * Math.abs(Math.sin(yaw))) / extent;
+                    $("#shadow").style.width =
+                        Math.min(105, (((span + 0.22) * zoom) / a) * 100) + "%";
+                    $("#shadow").style.top = 50 + (zoom * 61) / extent + "%";
+                    if (auto || goal) invalidate();
+                }
+                function resize() {
+                    renderer?.setSize(field.clientWidth, field.clientHeight, false);
+                    invalidate();
+                }
+                new ResizeObserver(resize).observe(field);
+                function spin(on) {
+                    auto = on && !!renderer;
+                    goal = null;
+                    select("#views", -1);
+                    $("#spin").setAttribute("aria-pressed", auto);
+                    $("#spin").innerHTML = svg(auto ? "M9 6v12M15 6v12" : icons.spin);
+                    invalidate();
+                }
+                function view(i) {
+                    spin(false);
+                    select("#views", i);
+                    const target = [0, -Math.PI / 2, -Math.PI, -0.37][i];
+                    goal = [
+                        target + Math.round((yaw - target) / (2 * Math.PI)) * 2 * Math.PI,
+                        i === 3 ? 0.16 : 0,
+                    ];
+                    if (!renderer) {
+                        yaw = target;
+                        goal = null;
+                    }
+                    invalidate();
+                }
+                function scale(value) {
+                    zoom = Math.max(0.65, Math.min(2.2, value));
+                    $("#minus").disabled = zoom <= 0.65;
+                    $("#plus").disabled = zoom >= 2.2;
+                    invalidate();
+                }
+                // Button, keyboard and pointer controls
+                function bind(group, fn) {
+                    [...$(group).children].forEach((b, i) => (b.onclick = () => fn(i)));
+                }
+
+                // Connect each selector to its previous and next buttons.
+                function stepper(id, apply) {
+                    const menu = $(id),
+                        center = menu.parentElement;
+                    const cycle = (delta) =>
+                        apply((menu.selectedIndex + delta + menu.length) % menu.length);
+                    center.previousElementSibling.onclick = () => cycle(-1);
+                    center.nextElementSibling.onclick = () => cycle(1);
+                    menu.onchange = () => apply(menu.selectedIndex);
+                }
+                stepper("#sizes", (i) => {
+                    size = sizes[i];
+                    changeFace();
+                });
+                stepper("#sockets", (i) => {
+                    savedSockets[size] = i;
+                    changeFace();
+                });
+                stepper("#bezels", (i) => {
+                    bezel = i;
+                    if (renderer) spin(false);
+                    update();
+                });
+                stepper("#colors", (i) => {
+                    color = finishes[i];
+                    changeFace();
+                });
+                bind("#views", view);
+                $("#spin").onclick = () => spin(!auto);
+                $("#reset").onclick = () => {
+                    scale(1);
+                    view(3);
+                };
+                $("#minus").onclick = () => scale(zoom / 1.18);
+                $("#plus").onclick = () => scale(zoom * 1.18);
+                $("#expand").onclick = () => {
+                    const full = document.body.classList.toggle("focus");
+                    const b = $("#expand");
+                    b.innerHTML = svg(full ? "M4 4l16 16M20 4L4 20" : icons.expand);
+                    b.title = full ? "Exit expanded view" : "Expand view";
+                    b.setAttribute("aria-label", b.title);
+                };
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape" && document.body.classList.contains("focus"))
+                        $("#expand").click();
+                });
+                field.onwheel = (e) => {
+                    if (!document.body.classList.contains("focus") && !e.ctrlKey) return;
+                    e.preventDefault();
+                    scale(zoom * Math.exp(-Math.sign(e.deltaY) * 0.085));
+                };
+                const pointers = new Map();
+                function dist() {
+                    const [a, b] = pointers.values();
+                    return Math.hypot(a.x - b.x, a.y - b.y);
+                }
+                function orbit(dx, dy) {
+                    if (!renderer) return;
+                    spin(false);
+                    yaw += dx;
+                    pitch = Math.max(-1.52, Math.min(1.52, pitch + dy));
+                    invalidate();
+                }
+                field.onpointerdown = (e) => {
+                    field.setPointerCapture(e.pointerId);
+                    pointers.set(e.pointerId, e);
+                    spin(false);
+                };
+                field.onpointermove = (e) => {
+                    const last = pointers.get(e.pointerId);
+                    if (!last) return;
+                    const d = pointers.size === 2 ? dist() : 0;
+                    pointers.set(e.pointerId, e);
+                    if (d > 1) scale((zoom * dist()) / d);
+                    else if (pointers.size === 1)
+                        orbit((e.x - last.x) * 0.011, (e.y - last.y) * 0.011);
+                };
+                field.onlostpointercapture =
+                    field.onpointercancel =
+                    field.onpointerup =
+                        (e) => pointers.delete(e.pointerId);
+                field.onkeydown = (e) => {
+                    const d = {
+                        ArrowLeft: [-0.15, 0],
+                        ArrowRight: [0.15, 0],
+                        ArrowUp: [0, -0.15],
+                        ArrowDown: [0, 0.15],
+                    }[e.key];
+                    if (d) {
+                        e.preventDefault();
+                        orbit(...d);
+                    }
+                    if (["+", "="].includes(e.key)) scale(zoom * 1.15);
+                    if (e.key === "-") scale(zoom / 1.15);
+                };
+                window.resumeViewer = () => {
+                    resize();
+                    invalidate();
+                };
+                resize();
+                update();
+                spin(auto);
+                if (angles.includes(params.get("view"))) view(angles.indexOf(params.get("view")));
+            }
+
+            /* Bundled resources */
+            /* Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font) Geist-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
+
+    This Font Software is licensed under the SIL Open Font License, Version 1.1.
+    This license is copied below, and is also available with a FAQ at:
+    http://scripts.sil.org/OFL
+
+
+    -----------------------------------------------------------
+    SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+    -----------------------------------------------------------
+
+    PREAMBLE
+    The goals of the Open Font License (OFL) are to stimulate worldwide
+    development of collaborative font projects, to support the font creation
+    efforts of academic and linguistic communities, and to provide a free and
+    open framework in which fonts may be shared and improved in partnership
+    with others.
+
+    The OFL allows the licensed fonts to be used, studied, modified and
+    redistributed freely as long as they are not sold by themselves. The
+    fonts, including any derivative works, can be bundled, embedded,
+    redistributed and/or sold with any software provided that any reserved
+    names are not used by derivative works. The fonts and derivatives,
+    however, cannot be released under any other type of license. The
+    requirement for fonts to remain under this license does not apply
+    to any document created using the fonts or their derivatives.
+
+    DEFINITIONS
+    "Font Software" refers to the set of files released by the Copyright
+    Holder(s) under this license and clearly marked as such. This may
+    include source files, build scripts and documentation.
+
+    "Reserved Font Name" refers to any names specified as such after the
+    copyright statement(s).
+
+    "Original Version" refers to the collection of Font Software components as
+    distributed by the Copyright Holder(s).
+
+    "Modified Version" refers to any derivative made by adding to, deleting,
+    or substituting -- in part or in whole -- any of the components of the
+    Original Version, by changing formats or by porting the Font Software to a
+    new environment.
+
+    "Author" refers to any designer, engineer, programmer, technical
+    writer or other person who contributed to the Font Software.
+
+    PERMISSION & CONDITIONS
+    Permission is hereby granted, free of charge, to any person obtaining
+    a copy of the Font Software, to use, study, copy, merge, embed, modify,
+    redistribute, and sell modified and unmodified copies of the Font
+    Software, subject to the following conditions:
+
+    1) Neither the Font Software nor any of its individual components,
+    in Original or Modified Versions, may be sold by itself.
+
+    2) Original or Modified Versions of the Font Software may be bundled,
+    redistributed and/or sold with any software, provided that each copy
+    contains the above copyright notice and this license. These can be
+    included either as stand-alone text files, human-readable headers or
+    in the appropriate machine-readable metadata fields within text or
+    binary files as long as those fields can be easily viewed by the user.
+
+    3) No Modified Version of the Font Software may use the Reserved Font
+    Name(s) unless explicit written permission is granted by the corresponding
+    Copyright Holder. This restriction only applies to the primary font name as
+    presented to the users.
+
+    4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+    Software shall not be used to promote, endorse or advertise any
+    Modified Version, except to acknowledge the contribution(s) of the
+    Copyright Holder(s) and the Author(s) or with their explicit written
+    permission.
+
+    5) The Font Software, modified or unmodified, in part or in whole,
+    must be distributed entirely under this license, and must not be
+    distributed under any other license. The requirement for fonts to
+    remain under this license does not apply to any document created
+    using the Font Software.
+
+    TERMINATION
+    This license becomes null and void if any of the above conditions are
+    not met.
+
+    DISCLAIMER
+    THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+    OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+    COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+    INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+    DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+    OTHER DEALINGS IN THE FONT SOFTWARE.
+     */
+            /* The MIT License
+
+    Copyright © 2010-2025 three.js authors
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in
+    all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+    THE SOFTWARE.
+     */
+            const geist = new FontFace("Geist", "url(ASSET_geist)", { weight: "100 900" });
+            document.fonts.add(geist);
+            geist.load();
+
+            // Embedded switch texture references.
+            window.switchImages = {
+                black2: "ASSET_texture_6",
+                black4: "ASSET_texture_7",
+                black8: "ASSET_texture_8",
+                rear2: "ASSET_texture_9",
+                rear4: "ASSET_texture_10",
+                rear8: "ASSET_texture_11",
+                white2: "ASSET_texture_12",
+                white4: "ASSET_texture_13",
+                white8: "ASSET_texture_14",
+            };
+            Object.assign(window.switchImages, {
+                white2_0: "ASSET_texture_15",
+                black2_0: "ASSET_texture_16",
+                white2_1: "ASSET_texture_17",
+                black2_1: "ASSET_texture_18",
+                white2_4: "ASSET_texture_19",
+                black2_4: "ASSET_texture_20",
+                white2_3: "ASSET_texture_21",
+                black2_3: "ASSET_texture_22",
+                white4_5: "ASSET_texture_23",
+                black4_5: "ASSET_texture_24",
+                white4_6: "ASSET_texture_25",
+                black4_6: "ASSET_texture_26",
+                white4_12: "ASSET_texture_27",
+                black4_12: "ASSET_texture_28",
+                white4_7: "ASSET_texture_29",
+                black4_7: "ASSET_texture_30",
+                white4_8: "ASSET_texture_31",
+                black4_8: "ASSET_texture_32",
+                white4_13: "ASSET_texture_33",
+                black4_13: "ASSET_texture_34",
+                white4_9: "ASSET_texture_35",
+                black4_9: "ASSET_texture_36",
+                white4_14: "ASSET_texture_37",
+                black4_14: "ASSET_texture_38",
+                white4_15: "ASSET_texture_39",
+                black4_15: "ASSET_texture_40",
+                white4_16: "ASSET_texture_41",
+                black4_16: "ASSET_texture_42",
+                white4_17: "ASSET_texture_43",
+                black4_17: "ASSET_texture_44",
+                white4_18: "ASSET_texture_45",
+                black4_18: "ASSET_texture_46",
+                white4_10: "ASSET_texture_47",
+                black4_10: "ASSET_texture_48",
+                white8_26: "ASSET_texture_49",
+                black8_26: "ASSET_texture_50",
+                white8_33: "ASSET_texture_51",
+                black8_33: "ASSET_texture_52",
+                white8_34: "ASSET_texture_53",
+                black8_34: "ASSET_texture_54",
+                white8_20: "ASSET_texture_55",
+                black8_20: "ASSET_texture_56",
+                white8_21: "ASSET_texture_57",
+                black8_21: "ASSET_texture_58",
+                white8_27: "ASSET_texture_59",
+                black8_27: "ASSET_texture_60",
+                white8_28: "ASSET_texture_61",
+                black8_28: "ASSET_texture_62",
+                white8_22: "ASSET_texture_63",
+                black8_22: "ASSET_texture_64",
+                white8_23: "ASSET_texture_65",
+                black8_23: "ASSET_texture_66",
+                white8_29: "ASSET_texture_67",
+                black8_29: "ASSET_texture_68",
+                white8_30: "ASSET_texture_69",
+                black8_30: "ASSET_texture_70",
+                white8_19: "ASSET_texture_71",
+                black8_19: "ASSET_texture_72",
+                white8_24: "ASSET_texture_73",
+                black8_24: "ASSET_texture_74",
+                white8_25: "ASSET_texture_75",
+                black8_25: "ASSET_texture_76",
+                white8_35: "ASSET_texture_77",
+                black8_35: "ASSET_texture_78",
+                white8_31: "ASSET_texture_79",
+                black8_31: "ASSET_texture_80",
+                white8_36: "ASSET_texture_81",
+                black8_36: "ASSET_texture_82",
+                white8_2: "ASSET_texture_83",
+                black8_2: "ASSET_texture_84",
+                white8_0: "ASSET_texture_85",
+                black8_0: "ASSET_texture_86",
+                white8_1: "ASSET_texture_87",
+                black8_1: "ASSET_texture_88",
+                white8_4: "ASSET_texture_89",
+                black8_4: "ASSET_texture_90",
+                white8_3: "ASSET_texture_91",
+                black8_3: "ASSET_texture_92",
+            });
+            startViewer();
+        </script>
+    

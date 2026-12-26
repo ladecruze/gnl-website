@@ -1,0 +1,1644 @@
+<!doctype html><html lang="en-IN"><meta name="robots" content="noindex">
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1"
+        />
+        <title>IR blaster — exploded view and appliance controls</title>
+        <!-- Layout and visual styling -->
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: auto;
+                display: grid;
+                grid-template-columns: minmax(0, 1.5fr) minmax(370px, 1fr);
+                gap: clamp(28px, 4vw, 68px);
+                align-items: center;
+                max-width: 1480px;
+                height: 100dvh;
+                padding: 10px clamp(22px, 4vw, 62px);
+                background: white;
+                color: #0f172a;
+                font:
+                    14px Geist,
+                    Arial,
+                    sans-serif;
+            }
+            main {
+                position: relative;
+                overflow: hidden;
+                height: clamp(520px, 85dvh, 760px);
+                border-radius: 28px;
+                background: radial-gradient(ellipse at 38% 26%, #fcfdff 0%, #eff3f8 58%, #e4eaf1);
+            }
+            canvas {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                cursor: grab;
+                touch-action: pan-y;
+            }
+            canvas:active {
+                cursor: grabbing;
+            }
+            button {
+                font: inherit;
+                font-weight: 550;
+                color: inherit;
+                border: 1px solid #dce3eb;
+                background: white;
+                cursor: pointer;
+                border-radius: 12px;
+                height: 44px;
+                touch-action: manipulation;
+            }
+            button:hover {
+                background: #f0f4f8;
+            }
+            nav,
+            .controls,
+            .tools,
+            section,
+            header {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            header {
+                position: absolute;
+                top: 20px;
+                left: 5%;
+                right: 5%;
+                justify-content: space-between;
+                pointer-events: none;
+                color: #526075;
+            }
+            header button,
+            .tools button {
+                border: 0;
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                pointer-events: auto;
+                font-size: 20px;
+            }
+            header button,
+            .tools {
+                box-shadow: 0 3px 12px #1626380d;
+            }
+            section {
+                position: absolute;
+                bottom: 5%;
+                width: 100%;
+                flex-direction: column;
+                color: #526075;
+                font-size: 13px;
+                pointer-events: none;
+            }
+            .tools {
+                padding: 4px;
+                gap: 2px;
+                background: white;
+                border-radius: 40px;
+                color: #0f172a;
+            }
+            .tools button[aria-pressed="true"],
+            #play {
+                background: #36f16c;
+                border: 0;
+                color: #101b30;
+            }
+            small,
+            header {
+                font-size: 11px;
+                letter-spacing: 2px;
+                font-weight: 600;
+            }
+            small:before {
+                content: "";
+                display: inline-block;
+                width: 26px;
+                height: 3px;
+                background: #36f16c;
+                margin: 0 10px 2px 0;
+            }
+            h1 {
+                font-size: clamp(27px, 2.65vw, 41px);
+                letter-spacing: -0.05em;
+                margin: 7px 0 18px;
+            }
+            h2 {
+                font-size: 14px;
+                font-weight: 550;
+                margin: 0 0 7px;
+            }
+            nav button {
+                position: relative;
+                flex: 1;
+            }
+            nav [aria-pressed="true"] {
+                border-color: #0f172a;
+                box-shadow: inset 0 0 0 0.5px #0f172a;
+                background: #f8fafc;
+            }
+            nav [aria-pressed="true"]:after {
+                content: "";
+                position: absolute;
+                top: 5px;
+                right: 6px;
+                background: #36f16c;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+            }
+            .controls {
+                margin-top: 18px;
+            }
+            input {
+                accent-color: #12894b;
+                flex: 1;
+                min-width: 0;
+                cursor: pointer;
+            }
+            output {
+                width: 4ch;
+            }
+            #play {
+                width: 100px;
+            }
+            [hidden] {
+                display: none !important;
+            }
+
+            /* Responsive layouts */
+            @media (max-height: 650px) {
+                main {
+                    height: 90dvh;
+                }
+            }
+            @media (max-width: 960px) and (min-height: 441px), (max-width: 639px) {
+                body {
+                    max-width: 570px;
+                    grid-template-columns: 100%;
+                    grid-template-rows: minmax(0, 1fr) auto;
+                    gap: 12px;
+                    padding: 6px clamp(8px, 3.1vw, 16px) 12px;
+                }
+                main {
+                    height: 100%;
+                    border-radius: 17px;
+                }
+                article {
+                    margin-right: var(--gap, 0px);
+                }
+                small,
+                footer,
+                header span {
+                    display: none;
+                }
+                header {
+                    right: 8px;
+                    top: 7px;
+                    justify-content: end;
+                }
+                h1 {
+                    font-size: clamp(20px, 5.9vw, 26px);
+                    margin: 0 0 8px;
+                }
+                h2 {
+                    font-size: 12px;
+                    margin-bottom: 4px;
+                }
+                nav,
+                .controls {
+                    gap: 5px;
+                }
+                nav button,
+                #play {
+                    padding: 0 2px;
+                    height: 39px;
+                    font-size: 12px;
+                    border-radius: 10px;
+                }
+                #play {
+                    width: 65px;
+                }
+                .controls {
+                    margin-top: 7px;
+                }
+                section {
+                    bottom: 8px;
+                }
+                header button,
+                .tools button {
+                    width: 35px;
+                    height: 35px;
+                }
+            }
+            @media (max-height: 440px) and (min-width: 640px) {
+                body {
+                    grid-template-columns: 1.2fr 1fr;
+                    padding: 6px;
+                    gap: 12px;
+                }
+                article {
+                    margin-right: var(--gap, 0px);
+                }
+                nav button {
+                    padding: 0;
+                    font-size: 11px;
+                }
+                h1 {
+                    font-size: 20px;
+                }
+                footer {
+                    display: none;
+                }
+                #play {
+                    width: 60px;
+                }
+            }
+            body.full {
+                display: block;
+                max-width: none;
+                padding: 0;
+            }
+            body.full canvas {
+                touch-action: none;
+            }
+            body.full main {
+                height: 100dvh;
+                border-radius: 0;
+            }
+            body.full article {
+                display: none;
+            }
+            @font-face {
+                font-family: Geist;
+                src: url(../../assets/fonts/geist.woff2);
+                font-weight: 100 900;
+            }
+            h2 {
+                margin: 18px 0 8px;
+            }
+            p,
+            #status {
+                color: #526075;
+                line-height: 1.55;
+            }
+            #status {
+                font-size: 13px;
+            }
+
+            /* Appliance remote controls */
+            #pad {
+                margin-top: 14px;
+                padding: 16px;
+                border: 1px solid #dce3eb;
+                border-radius: 18px;
+                background: #f8fafc;
+            }
+            .row,
+            .step {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .row {
+                gap: 5px;
+            }
+            .step {
+                gap: 5px;
+            }
+            .step button {
+                width: 42px;
+                font-size: 20px;
+            }
+            output {
+                font-weight: 600;
+                text-align: center;
+                min-width: 52px;
+            }
+            #power,
+            #try,
+            #swing {
+                padding: 0 16px;
+            }
+            #power,
+            #try,
+            #swing[aria-pressed="true"] {
+                background: #36f16c;
+                border: 0;
+            }
+            #power[aria-pressed="true"] {
+                background: #101b30;
+                color: white;
+            }
+            #settings {
+                margin-top: 14px;
+                padding-top: 14px;
+                border-top: 1px solid #dce3eb;
+            }
+            #swing,
+            #modes {
+                width: 100%;
+                margin-top: 12px;
+            }
+            button:disabled {
+                opacity: 0.45;
+                cursor: default;
+            }
+            #notice {
+                position: absolute;
+                top: 26px;
+                left: 50%;
+                transform: translateX(-50%);
+                white-space: nowrap;
+                color: #11613d;
+                font-weight: 550;
+                background: #def8e9;
+                padding: 6px 13px;
+                border-radius: 30px;
+                opacity: 0;
+                transition: opacity 0.2s;
+                pointer-events: none;
+            }
+            #notice.show {
+                opacity: 1;
+            }
+            @media (max-width: 960px) {
+                body {
+                    gap: 8px;
+                    padding-bottom: 7px;
+                }
+                article {
+                    margin: 0;
+                }
+                #pad,
+                #try {
+                    margin-right: var(--gap, 0px);
+                }
+                #pad {
+                    padding: 8px;
+                    margin-top: 7px;
+                    border-radius: 12px;
+                }
+                #pad button,
+                #views button,
+                #devices button,
+                #try {
+                    height: 35px;
+                    font-size: 12px;
+                }
+                #settings {
+                    margin-top: 6px;
+                    padding-top: 6px;
+                }
+                #swing,
+                #modes {
+                    margin-top: 6px;
+                }
+                h2 {
+                    margin: 6px 0 4px;
+                }
+                #status {
+                    font-size: 11px;
+                }
+                #power {
+                    padding: 0 8px;
+                }
+                #pad .step button {
+                    width: 32px;
+                    font-size: 18px;
+                }
+                #pad {
+                    font-size: 12px;
+                }
+                #notice {
+                    top: 8px;
+                    font-size: 11px;
+                }
+                p {
+                    font-size: 12px;
+                    margin: 5px var(--gap, 0px) 8px 0;
+                }
+                #info h2 {
+                    margin-right: var(--gap, 0px);
+                }
+            }
+            @media (max-height: 570px) and (max-width: 960px) {
+                #remote h2 {
+                    display: none;
+                }
+                #devices {
+                    margin-top: 5px;
+                }
+                #pad button,
+                #views button,
+                #devices button {
+                    height: 30px;
+                }
+                #pad {
+                    margin-top: 4px;
+                    padding: 5px;
+                }
+                h1 {
+                    font-size: 17px;
+                    margin-bottom: 4px;
+                }
+                #devices {
+                    margin-right: var(--gap, 0px);
+                }
+                section {
+                    bottom: 3px;
+                }
+                .tools button {
+                    height: 28px;
+                    width: 32px;
+                }
+            }
+            @media (max-height: 440px) and (min-width: 640px) {
+                body {
+                    grid-template-columns: 1fr 1.2fr;
+                }
+                #pad,
+                #devices {
+                    margin-right: 0;
+                }
+                article {
+                    margin-right: var(--gap, 0px);
+                }
+            }
+            @media (min-width: 961px) and (max-height: 840px) {
+                article {
+                    margin-right: clamp(0px, calc(var(--gap, 0px) + 10px - 4vw), 60px);
+                }
+            }
+            @media (max-width: 380px) {
+                #modes button {
+                    font-size: 11px;
+                    padding: 0 2px;
+                }
+                #modes {
+                    gap: 4px;
+                }
+                #modes [aria-pressed="true"]:after {
+                    width: 4px;
+                    height: 4px;
+                    right: 2px;
+                    top: 3px;
+                }
+            }
+        </style><link rel="stylesheet" href="../../assets/studio.css?v=16eeba85">
+        <!-- Visible content -->
+        <main>
+            <!-- Interactive 3D surface -->
+            <canvas
+                tabindex="0"
+                aria-label="Interactive model. Rotate with arrow keys and zoom with plus or minus."
+            ></canvas>
+            <header>
+                <span>3D VIEW</span>
+                <button
+                    id="expand"
+                    aria-label="Expand view"
+                    aria-pressed="false"
+                >
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                    >
+                        <path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13" />
+                    </svg>
+                </button>
+            </header>
+            <div id="notice">IR signal sent</div>
+            <section>
+                <footer>↔ &nbsp; Drag to rotate and pinch to zoom</footer>
+                <div class="tools">
+                    <button
+                        title="Zoom out"
+                        aria-label="Zoom out"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+                    </button>
+                    <button
+                        title="Zoom in"
+                        aria-label="Zoom in"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <button
+                        title="Auto rotate"
+                        aria-label="Auto rotate"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg>
+                    </button>
+                    <button
+                        title="Reset view"
+                        aria-label="Reset view"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6.5 9.5V20h11V9.5"/></svg>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Product controls -->
+        <article>
+            <small>SMART REMOTE</small>
+            <h1>Zigbee IR Blaster</h1>
+            <nav id="views">
+                <button>3D view</button>
+                <button>Exploded</button>
+                <button>Try it</button>
+            </nav>
+            <div id="info">
+                <h2>Battery powered</h2>
+                <p id="note"></p>
+                <button id="try">Try appliance controls →</button>
+            </div>
+
+            <!-- AC, fan and TV controls -->
+            <div id="remote">
+                <h2>Appliance</h2>
+                <nav id="devices">
+                    <button>AC</button>
+                    <button>Fan</button>
+                    <button>TV</button>
+                </nav>
+                <div id="pad">
+                    <div class="row">
+                        <div>
+                            <strong id="device"></strong>
+                            <div
+                                id="status"
+                                aria-live="polite"
+                            ></div>
+                        </div>
+                        <button id="power">⏻ Power</button>
+                    </div>
+                    <div id="settings">
+                        <div class="row">
+                            <span id="setting"></span>
+                            <div class="step">
+                                <button
+                                    id="less"
+                                    aria-label="Decrease"
+                                >
+                                    −
+                                </button>
+                                <output></output>
+                                <button
+                                    id="more"
+                                    aria-label="Increase"
+                                >
+                                    +
+                                </button>
+                            </div>
+                        </div>
+                        <div id="climate">
+                            <nav id="modes">
+                                <button>Cool</button>
+                                <button>Auto</button>
+                                <button>Dry</button>
+                                <button>Fan</button>
+                            </nav>
+                            <button id="swing">↕ Blade swing</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Interactive behaviour -->
+        <script src="../../assets/3d/engine.js"></script>
+        <script>
+            const T = GnlThree,
+                $ = (q) => document.querySelector(q),
+                canvas = $("canvas"),
+                scene = new T.Scene(),
+                cam = new T.PerspectiveCamera(28, 1, 0.05, 200);
+            let renderer;
+            try {
+                renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            } catch (e) {
+                $("h1").textContent = "Open in a browser with WebGL 2 enabled";
+                throw e;
+            }
+            renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+            const pi = Math.PI,
+                { sin, cos } = Math;
+            let dirty = true;
+
+            // Create material textures.
+            function texture(w, h, paint) {
+                const c = document.createElement("canvas");
+                c.width = w;
+                c.height = h;
+                paint(c.getContext("2d"));
+                const map = new T.TextureLoader().load(c.toDataURL(), () => (dirty = true));
+                map.colorSpace = T.SRGBColorSpace;
+                return map;
+            }
+
+            // Studio reflections and lighting.
+            const env = texture(512, 256, (c) => {
+                const g = c.createLinearGradient(0, 0, 0, 256);
+                ["#39434f", "#ffffff", "#a2aab3", "#32373d", "#edf1f5", "#8d97a3"].forEach((v, i) =>
+                    g.addColorStop(i / 5, v),
+                );
+                c.fillStyle = g;
+                c.fillRect(0, 0, 512, 256);
+                for (let x of [30, 185, 310, 425]) {
+                    c.fillStyle = "#202632";
+                    c.fillRect(x, 50, 16, 155);
+                    c.fillStyle = "#fff";
+                    c.fillRect(x + 19, 42, 42, 172);
+                }
+            });
+            env.mapping = 303;
+            scene.environment = env;
+            scene.environmentIntensity = 0.72;
+            scene.add(new T.HemisphereLight(0xfffaff, 0xc3cedc, 1.03));
+            function light(x, y, z, s) {
+                const l = new T.DirectionalLight(0xffffff, s);
+                l.position.set(x, y, z);
+                scene.add(l);
+            }
+            light(-4, 6, 3, 1.6);
+            light(4, 3, -3, 1.15);
+            light(2, -2, 4, 0.42);
+            function mat(color, metalness = 0.1, roughness = 0.34) {
+                return new T.MeshStandardMaterial({ color, metalness, roughness });
+            }
+            const shell = mat(0xececed, 0.26, 0.32),
+                white = mat(0xf3f3f4),
+                steel = mat(0xbcbcbf, 0.86, 0.27),
+                chrome = mat(0xf3f3f3, 0.96, 0.15),
+                dark = mat(0x27292d, 0.65),
+                gap = mat(0x81858a),
+                rail = mat(0xd6d8db, 0.45);
+            function add(p, o, x = 0, y = 0, z = 0) {
+                p.add(o);
+                o.position.set(x, y, z);
+                return o;
+            }
+            function group(p, ...v) {
+                return add(p, new T.Group(), ...v);
+            }
+            function mesh(p, g, m, ...v) {
+                return add(p, new T.Mesh(g, m), ...v);
+            }
+            function box(p, m, w, h, d, x, y, z, r = 0.008) {
+                return mesh(p, new T.RoundedBoxGeometry(w, h, d, 2, r), m, x, y, z);
+            }
+            function disc(p, m, r, d, x, y, z, n = 40) {
+                let a = mesh(p, new T.CylinderGeometry(r, r, d, n), m, x, y, z);
+                a.rotation.x = pi / 2;
+                return a;
+            }
+            function screw(p, x, y, z, r) {
+                disc(p, dark, r * 1.14, 0.014, x, y, z);
+                disc(p, chrome, r, 0.022, x, y, z + 0.004);
+                for (let i = 0; i < 2; i++)
+                    box(p, dark, r * 1.3, r * 0.24, 0.004, x, y, z + 0.016).rotation.z =
+                        (i * pi) / 2 + 0.25;
+            }
+            const root = group(scene),
+                unit = group(root),
+                lid = group(unit),
+                cells = group(unit),
+                back = group(unit),
+                equipment = group(root),
+                ac = group(equipment),
+                fan = group(equipment),
+                tv = group(equipment);
+            function rounded(p, m, w, h, d, r, z, bevel = 0.02) {
+                const a = w / 2 - bevel,
+                    b = h / 2 - bevel,
+                    s = new T.Shape();
+                s.moveTo(-a + r, -b);
+                s.lineTo(a - r, -b);
+                s.absarc(a - r, -b + r, r, -pi / 2, 0);
+                s.lineTo(a, b - r);
+                s.absarc(a - r, b - r, r, 0, pi / 2);
+                s.lineTo(-a + r, b);
+                s.absarc(-a + r, b - r, r, pi / 2, pi);
+                s.lineTo(-a, -b + r);
+                s.absarc(-a + r, -b + r, r, pi, 1.5 * pi);
+                return mesh(
+                    p,
+                    new T.ExtrudeGeometry(s, {
+                        depth: d - bevel * 2,
+                        bevelSize: bevel,
+                        bevelThickness: bevel,
+                        bevelSegments: 6,
+                        curveSegments: 14,
+                    }),
+                    m,
+                    0,
+                    0,
+                    z - d / 2 + bevel,
+                );
+            }
+            const ivory = mat(0xf7f7f4, 0.08, 0.32),
+                ink = mat(0x131821, 0.38, 0.29),
+                copper = mat(0xd99151, 0.7, 0.24);
+            // Rounded moulding with a shallow crown, a continuous side wall and a recessed rear lip.
+            const Geo = Object.getPrototypeOf(T.CylinderGeometry),
+                Attr = new T.CylinderGeometry().attributes.position.constructor;
+            function surface(parent, m, vertices, faces, uv) {
+                const g = new Geo();
+                g.setAttribute("position", new Attr(new Float32Array(vertices), 3));
+                if (uv) g.setAttribute("uv", new Attr(new Float32Array(uv), 2));
+                g.setIndex(faces);
+                g.computeVertexNormals();
+                return mesh(parent, g, m);
+            }
+            function mould(parent, m, rows) {
+                const pts = [],
+                    tri = [],
+                    N = 24,
+                    L = (N + 1) * 4;
+                rows.forEach(([z, pad], j) => {
+                    const r = 0.353 - pad;
+                    for (let q = 0; q < 4; q++)
+                        for (let i = 0; i <= N; i++) {
+                            const a = ((q + i / N) * pi) / 2;
+                            pts.push(
+                                (q === 0 || q === 3 ? 0.196 : -0.196) + r * cos(a),
+                                (q < 2 ? 1.209 : -1.209) + r * sin(a),
+                                z,
+                            );
+                            if (j) {
+                                let k = pts.length / 3 - 1,
+                                    l = q === 3 && i === N ? j * L : k + 1;
+                                tri.push(k - L, l - L, k, l - L, l, k);
+                            }
+                        }
+                });
+                const last = pts.length / 3 - L;
+                for (let i = 1; i < L - 1; i++) tri.push(last, last + i, last + i + 1);
+                return surface(parent, m, pts, tri);
+            }
+            const polymer = mat(0xeeeeec, 0.105, 0.36);
+            const rings = [];
+            for (let i = 0; i <= 14; i++) {
+                let t = (pi * i) / 28;
+                rings.push([-0.372 - 0.061 * cos(t), 0.061 * (1 - sin(t))]);
+            }
+            rings.push([0.249, 0]);
+            for (let i = 1; i <= 22; i++) {
+                let t = (pi * i) / 44;
+                rings.push([0.249 + 0.18 * sin(t), 0.156 * (1 - cos(t))]);
+            }
+            rings.push([0.432, 0.23], [0.433, 0.31]);
+            mould(lid, polymer, rings);
+            rounded(lid, mat(0x777777), 1.005, 3.034, 0.018, 0.29, -0.42, 0.006);
+            rounded(lid, shell, 0.973, 2.992, 0.014, 0.281, -0.43, 0.004);
+            rounded(back, ivory, 0.994, 3.02, 0.049, 0.292, -0.418, 0.014);
+            rounded(back, shell, 0.927, 2.927, 0.047, 0.255, -0.383, 0.01);
+            for (let k of [-1, 1])
+                for (let j of [-1, 1]) {
+                    const groove = new T.Shape();
+                    groove.absarc(0, 0, 0.178, 0, pi / 2);
+                    groove.absarc(0, 0, 0.167, pi / 2, 0, true);
+                    let arc = mesh(
+                        back,
+                        new T.ShapeGeometry(groove),
+                        mat(0xb9b8b5),
+                        k * 0.203,
+                        j * 1.216,
+                        -0.444,
+                    );
+                    arc.material.side = 2;
+                    arc.scale.set(k, j, 1);
+                }
+            box(back, gap, 0.354, 0.035, 0.026, 0, -1.504, -0.441);
+            box(lid, dark, 0.328, 0.016, 0.093, 0, -1.564, -0.365);
+
+            // Hanging loop and battery details.
+            const loop = new T.Shape();
+            loop.moveTo(-0.146, 0);
+            loop.lineTo(-0.146, 0.021);
+            loop.absarc(-0.057, 0.021, 0.089, pi, pi / 2, true);
+            loop.lineTo(0.057, 0.11);
+            loop.absarc(0.057, 0.021, 0.089, pi / 2, 0, true);
+            loop.lineTo(0.146, 0);
+            loop.lineTo(0.099, 0);
+            loop.absarc(0.057, 0.021, 0.042, 0, pi / 2);
+            loop.lineTo(-0.057, 0.063);
+            loop.absarc(-0.057, 0.021, 0.042, pi / 2, pi);
+            loop.lineTo(-0.099, 0);
+            mesh(
+                lid,
+                new T.ExtrudeGeometry(loop, {
+                    depth: 0.069,
+                    bevelSize: 0.009,
+                    bevelThickness: 0.009,
+                    bevelSegments: 4,
+                }),
+                white,
+                0,
+                1.55,
+                -0.317,
+            );
+            const led = disc(
+                lid,
+                new T.MeshBasicMaterial({ color: 0xffffff }),
+                0.026,
+                0.008,
+                0,
+                -1.015,
+                0.434,
+            );
+            for (let k of [-1, 1]) {
+                const cell = group(cells, 0.217 * k, 0, 0);
+                cell.rotation.z = k === 1 ? 0 : pi;
+                function band(m, r, h, y) {
+                    mesh(cell, new T.CylinderGeometry(r, r, h, 48), m, 0, y, 0);
+                }
+                band(ink, 0.197, 1.78, -0.193);
+                band(copper, 0.198, 0.35, 0.872);
+                band(steel, 0.182, 0.029, 1.056);
+                band(chrome, 0.084, 0.079, 1.103);
+                band(steel, 0.182, 0.033, -1.09);
+                for (let z of [-0.2, 0.2]) {
+                    box(cell, white, 0.108, 0.02, 0.009, 0, 0.873, z);
+                    box(cell, white, 0.02, 0.106, 0.009, 0, 0.873, z);
+                    box(cell, white, 0.105, 0.017, 0.009, 0, -0.93, z);
+                }
+                for (let y of [-1.23, 1.23])
+                    box(lid, steel, 0.24, 0.04, 0.12, 0.217 * k, y, -0.455);
+                screw(lid, 0.32 * k, 1.3, -0.462, 0.032);
+            }
+            // Form the indoor unit from curved longitudinal profiles.
+            function profile(p, m, w, path, bevel = 0.014) {
+                const s = new T.Shape();
+                path.forEach(([z, y], i) => (i ? s.lineTo(-z, y) : s.moveTo(-z, y)));
+                s.closePath();
+                const a = mesh(
+                    p,
+                    new T.ExtrudeGeometry(s, {
+                        depth: w - 2 * bevel,
+                        bevelThickness: bevel,
+                        bevelSize: bevel,
+                        bevelSegments: 5,
+                    }),
+                    m,
+                    -w / 2 + bevel,
+                    0,
+                    0,
+                );
+                a.rotation.y = pi / 2;
+                return a;
+            }
+            const pearl = mat(0xf9f8f5, 0.04, 0.26),
+                joint = mat(0x777a7c, 0.1, 0.53);
+            const chassis = [
+                [-0.45, 0.55],
+                [0.256, 0.55],
+                [0.397, 0.475],
+                [0.435, -0.225],
+                [0.35, -0.287],
+                [0.08, -0.37],
+                [-0.038, -0.548],
+                [-0.389, -0.548],
+                [-0.45, -0.48],
+            ];
+            profile(ac, shell, 4.03, chassis, 0.044);
+            for (let k of [-1, 1]) {
+                profile(ac, gap, 0.024, chassis, 0.009).position.x = k * 2.004;
+                profile(
+                    ac,
+                    ivory,
+                    0.106,
+                    [
+                        [-0.452, 0.543],
+                        [0.306, 0.543],
+                        [0.448, 0.423],
+                        [0.474, -0.238],
+                        [0.348, -0.495],
+                        [0.242, -0.557],
+                        [-0.358, -0.557],
+                        [-0.454, -0.463],
+                    ],
+                    0.035,
+                ).position.x = k * 2.042;
+            }
+            const face = [
+                [0.235, 0.563],
+                [0.38, 0.563],
+                [0.419, 0.556],
+                [0.44, 0.544],
+                [0.456, 0.524],
+                [0.469, 0.495],
+            ];
+            for (let i = 0; i <= 50; i++) {
+                let y = 0.47 - (0.68 * i) / 50;
+                face.push([0.51 - 0.139 * (y + 0.045) ** 2, y]);
+            }
+            face.push([0.498, -0.233], [0.489, -0.247], [0.476, -0.257], [0.255, -0.257]);
+            profile(ac, joint, 4.048, face, 0.013).position.y = -0.022;
+            profile(ac, pearl, 4.076, face, 0.019).position.z = 0.013;
+            box(ac, rail, 4.027, 0.015, 0.033, 0, -0.264, 0.491);
+            const cavity = mat(0x171b20, 0.015, 0.7);
+            profile(
+                ac,
+                cavity,
+                3.87,
+                [
+                    [0.471, -0.283],
+                    [0.296, -0.533],
+                    [0.046, -0.536],
+                    [0.003, -0.314],
+                ],
+                0.009,
+            );
+            for (let j = 0; j < 4; j++)
+                box(
+                    ac,
+                    mat(0x34393d),
+                    3.752,
+                    0.013,
+                    0.025,
+                    0,
+                    -0.319 - j * 0.05,
+                    0.414 - j * 0.038,
+                );
+            for (let i = -11; i <= 11; i++) {
+                let fin = box(ac, mat(0x373b40), 0.012, 0.179, 0.064, i * 0.163, -0.397, 0.358);
+                fin.rotation.set(0.57, 0.32, 0);
+            }
+            const vent = group(ac, 0, -0.562, 0.273);
+            profile(
+                vent,
+                pearl,
+                3.859,
+                [
+                    [0, 0],
+                    [0.089, 0.042],
+                    [0.174, 0.118],
+                    [0.228, 0.204],
+                    [0.248, 0.276],
+                    [0.221, 0.276],
+                    [0.161, 0.167],
+                    [0.059, 0.062],
+                    [0, 0.032],
+                ],
+                0.006,
+            );
+            for (let i of [-1, 0, 1]) {
+                box(ac, white, 0.032, 0.247, 0.066, i * 1.83, -0.432, 0.402).rotation.x = 0.57;
+                disc(ac, rail, 0.03, 0.066, i * 1.83, -0.538, 0.301).rotation.y = pi / 2;
+            }
+            for (let i = -4; i <= 4; i++)
+                box(ac, joint, 3.73, 0.008, 0.033, 0, 0.596, i * 0.065 - 0.065);
+            for (let j = -8; j <= 8; j++)
+                box(ac, white, 0.017, 0.012, 0.628, j * 0.216, 0.601, -0.061);
+            for (let j = 0; j < 4; j++)
+                box(ac, gap, 0.009, 0.016, 0.093, 2.095, -0.378 + j * 0.04, -0.195);
+            box(ac, mat(0x9ea1a2), 0.296, 0.021, 0.008, 0, -0.121, 0.545);
+            const indicator = disc(
+                ac,
+                new T.MeshBasicMaterial({ color: 0x55dfae }),
+                0.014,
+                0.012,
+                1.768,
+                -0.119,
+                0.546,
+            );
+            const digits = group(ac, 1.533, 0.049, 0.55);
+            digits.scale.setScalar(0.81);
+            const segments = [
+                "abcdef",
+                "bc",
+                "abged",
+                "abgcd",
+                "fgbc",
+                "afgcd",
+                "afgecd",
+                "abc",
+                "abcdefg",
+                "abcdfg",
+            ];
+            for (let i = 0; i < 2; i++)
+                for (let [x, y, r] of [
+                    [0, 1, 0],
+                    [1, 0.5, 1],
+                    [1, -0.5, 1],
+                    [0, -1, 0],
+                    [-1, -0.5, 1],
+                    [-1, 0.5, 1],
+                    [0, 0, 0],
+                ])
+                    box(
+                        digits,
+                        new T.MeshBasicMaterial({ color: 0x416979 }),
+                        0.079,
+                        0.016,
+                        0.008,
+                        (i - 0.5) * 0.15 + x * 0.052,
+                        y * 0.107,
+                        0,
+                    ).rotation.z = (r * pi) / 2;
+
+            // Ceiling fan.
+            function spindle(p, m, r, h, y, r2 = r) {
+                mesh(p, new T.CylinderGeometry(r, r2, h, 64), m, 0, y, 0);
+            }
+            spindle(fan, ink, 0.222, 0.25, 1.12, 0.144);
+            spindle(fan, ink, 0.045, 1.14, 0.46);
+            spindle(fan, copper, 0.13, 0.11, 0.004, 0.172);
+            spindle(fan, ink, 0.313, 0.23, -0.128, 0.356);
+            spindle(fan, copper, 0.355, 0.027, -0.25);
+            spindle(fan, ink, 0.35, 0.122, -0.32, 0.22);
+            const rotor = group(fan, 0, -0.21, 0);
+            for (let i = 0; i < 3; i++) {
+                let arm = group(rotor);
+                arm.rotation.y = (i * 2 * pi) / 3;
+                box(arm, copper, 0.36, 0.054, 0.166, 0.398, 0, 0, 0.023);
+                const blade = group(arm, 1.22, 0, 0);
+                blade.rotation.x = 0.21;
+                box(blade, mat(0x543729, 0.16), 1.574, 0.055, 0.389, 0, 0, 0, 0.027);
+                for (let j = 0; j < 9; j++)
+                    box(blade, mat(0x674938), 1.44, 0.003, 0.004, 0, 0.028, (j - 4) * 0.038);
+            }
+
+            // Television and volume display.
+            box(tv, ink, 3.86, 2.21, 0.106, 0, 0, 0, 0.04);
+            box(tv, dark, 2.92, 1.38, 0.16, 0, -0.29, -0.104, 0.073);
+            for (let k of [-1, 1]) {
+                box(tv, ink, 0.078, 0.34, 0.13, k * 1.34, -1.18, 0).rotation.z = k * 0.59;
+                box(tv, ink, 0.11, 0.045, 0.65, k * 1.43, -1.31, 0);
+            }
+            const screen = box(
+                tv,
+                new T.MeshBasicMaterial({ color: 0x161d26 }),
+                3.777,
+                2.107,
+                0.015,
+                0,
+                0.012,
+                0.057,
+            );
+            const picture = texture(1024, 576, (c) => {
+                let g = c.createLinearGradient(0, 0, 0, 576);
+                ["#073866", "#62b1ca", "#ffca98", "#f98b61", "#214568"].forEach((v, i) =>
+                    g.addColorStop(i / 4, v),
+                );
+                c.fillStyle = g;
+                c.fillRect(0, 0, 1024, 576);
+                c.fillStyle = "#fff3cb";
+                c.beginPath();
+                c.arc(672, 279, 55, 0, 7);
+                c.fill();
+                for (let i = 0; i < 6; i++) {
+                    c.beginPath();
+                    c.moveTo(0, 576);
+                    for (let x = 0; x <= 1024; x++)
+                        c.lineTo(
+                            x,
+                            275 +
+                                i * 51 +
+                                sin(x * 0.006 + i * 1.2) * 65 +
+                                sin(x * 0.023 + 3 * i) * 14 +
+                                sin(x * 0.13) * 3,
+                        );
+                    c.lineTo(1024, 576);
+                    c.fillStyle = [
+                        "#b57b77",
+                        "#855e72",
+                        "#514b68",
+                        "#364364",
+                        "#143351",
+                        "#082341",
+                    ][i];
+                    c.fill();
+                }
+            });
+            const volume = group(tv, 0, -0.812, 0.081);
+            box(volume, ink, 2.35, 0.184, 0.02, 0, 0, 0);
+            const meter = box(
+                volume,
+                new T.MeshBasicMaterial({ color: 0x59ff9c }),
+                2.18,
+                0.058,
+                0.018,
+                0,
+                0,
+                0.023,
+            );
+            const signal = group(root, -2.19, 0, 0);
+            for (let i = 0; i < 3; i++) {
+                let s = new T.Shape(),
+                    r = 0.54 + 0.28 * i;
+                s.absarc(0, 0, r, -0.51, 0.51);
+                s.absarc(0, 0, r - 0.045, 0.51, -0.51, true);
+                mesh(
+                    signal,
+                    new T.ShapeGeometry(s),
+                    new T.MeshBasicMaterial({ color: 0x0ab862, side: 2, transparent: true }),
+                );
+            }
+            const shadowMap = texture(256, 256, (c) => {
+                let g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+                g.addColorStop(0, "#19233961");
+                g.addColorStop(0.5, "#2636472a");
+                g.addColorStop(1, "#27344300");
+                c.fillStyle = g;
+                c.fillRect(0, 0, 256, 256);
+            });
+            const shadow = mesh(
+                scene,
+                new T.RoundedBoxGeometry(1, 1, 0.001, 1, 0),
+                new T.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false }),
+            );
+            let panX = 0,
+                panY = 0,
+                yaw,
+                pitch,
+                zoom,
+                spin = false,
+                last = 0,
+                distance;
+            const tools = [...document.querySelectorAll(".tools button")];
+            function auto(b) {
+                spin = b;
+                tools[2].setAttribute("aria-pressed", b);
+            }
+            function magnify(z) {
+                zoom = Math.min(4, Math.max(0.56, z));
+                dirty = true;
+            }
+            tools[0].onclick = () => magnify(zoom / 1.22);
+            tools[1].onclick = () => magnify(zoom * 1.22);
+            tools[2].onclick = () => auto(!spin);
+            tools[3].onclick = reset;
+            canvas.oncontextmenu = (e) => e.preventDefault();
+            let pts = new Map(),
+                sep = () => {
+                    let [a, b] = pts.values();
+                    return Math.hypot(a.x - b.x, a.y - b.y);
+                };
+            function rotate(x, y) {
+                yaw += x;
+                pitch = Math.max(-1.53, Math.min(1.53, pitch + y));
+                auto(false);
+                dirty = true;
+            }
+            canvas.onpointerdown = (e) => {
+                canvas.setPointerCapture(e.pointerId);
+                pts.set(e.pointerId, e);
+                auto(false);
+            };
+            canvas.onlostpointercapture =
+                canvas.onpointercancel =
+                canvas.onpointerup =
+                    (e) => pts.delete(e.pointerId);
+            canvas.onpointermove = (e) => {
+                const prev = pts.get(e.pointerId);
+                if (!prev) return;
+                const d = pts.size === 2 ? sep() : 0;
+                pts.set(e.pointerId, e);
+                if (d) {
+                    magnify((zoom * sep()) / d);
+                    panX += (e.x - prev.x) * 0.5;
+                    panY += (e.y - prev.y) * 0.5;
+                } else if (e.shiftKey || e.buttons === 2) {
+                    panX += e.x - prev.x;
+                    panY += e.y - prev.y;
+                    dirty = true;
+                } else rotate((e.x - prev.x) * 0.009, (e.y - prev.y) * 0.009);
+            };
+            canvas.onwheel = (e) => {
+                if (!e.ctrlKey && !document.body.classList.contains("full")) return;
+                e.preventDefault();
+                magnify(zoom * Math.exp(-e.deltaY * 0.001));
+            };
+            canvas.onkeydown = (e) => {
+                let k = e.key;
+                if (k.startsWith("Arrow")) {
+                    e.preventDefault();
+                    rotate(
+                        (k === "ArrowRight") * 0.12 - (k === "ArrowLeft") * 0.12,
+                        (k === "ArrowDown") * 0.12 - (k === "ArrowUp") * 0.12,
+                    );
+                }
+                if (k === "+" || k === "=") magnify(zoom * 1.2);
+                if (k === "-") magnify(zoom / 1.2);
+            };
+            new ResizeObserver(() => (dirty = true)).observe(canvas);
+
+            // Toggle the expanded viewer.
+            function expand() {
+                const full = document.body.classList.toggle("full");
+                $("#expand").setAttribute("aria-pressed", full);
+                $("#expand").setAttribute(
+                    "aria-label",
+                    full ? "Exit expanded view" : "Expand view",
+                );
+                dirty = true;
+            }
+            $("#expand").onclick = expand;
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && document.body.classList.contains("full")) expand();
+            });
+
+            // AC wall and shelf.
+            const room = group(scene),
+                wallSet = group(room);
+            const plaster = texture(1536, 1024, (c) => {
+                const grad = c.createLinearGradient(0, 0, 1400, 980);
+                grad.addColorStop(0, "#bab9b5");
+                grad.addColorStop(0.41, "#f0eee8");
+                grad.addColorStop(0.84, "#c6c5c1");
+                grad.addColorStop(1, "#aaa9a7");
+                c.fillStyle = grad;
+                c.fillRect(0, 0, 1536, 1024);
+                c.save();
+                c.filter = "blur(17px)";
+                c.fillStyle = "#fffbee88";
+                c.transform(1, -0.53, 0, 1, 0, 0);
+                for (let i = 0; i < 5; i++)
+                    for (let j = 0; j < 4; j++) c.fillRect(i * 254 + 33, 600 + 295 * j, 219, 269);
+                c.restore();
+                let d = c.getImageData(0, 0, 1536, 1024);
+                for (let i = 0; i < d.data.length; i += 4) {
+                    let n = (Math.random() - 0.5) * 8;
+                    for (let j = 0; j < 3; j++) d.data[i + j] += n;
+                }
+                c.putImageData(d, 0, 0);
+            });
+            function plane(p, tex, w, h, x, y, z, alpha = false) {
+                const m = new T.MeshBasicMaterial({
+                    map: tex,
+                    transparent: alpha,
+                    depthWrite: !alpha,
+                    side: 2,
+                });
+                let o = surface(
+                    p,
+                    m,
+                    [-w / 2, -h / 2, 0, w / 2, -h / 2, 0, w / 2, h / 2, 0, -w / 2, h / 2, 0],
+                    [0, 1, 2, 2, 3, 0],
+                    [0, 0, 1, 0, 1, 1, 0, 1],
+                );
+                o.position.set(x, y, z);
+                return o;
+            }
+            const wall = plane(wallSet, plaster, 14, 10, 0, 0, -0.657);
+            const trim = group(wallSet);
+            box(trim, ivory, 26, 0.12, 0.19, 0, 0, -0.551);
+            box(trim, white, 26, 0.039, 0.286, 0, 0.08, -0.491);
+            box(trim, shell, 26, 0.065, 0.118, 0, -0.082, -0.592);
+            const fade = texture(64, 256, (c) => {
+                let g = c.createLinearGradient(0, 0, 0, 256);
+                g.addColorStop(0, "#30281e63");
+                g.addColorStop(0.3, "#30281e1f");
+                g.addColorStop(1, "#30281e00");
+                c.fillStyle = g;
+                c.fillRect(0, 0, 64, 256);
+            });
+            plane(trim, fade, 26, 0.34, 0, -0.275, -0.648, true);
+            const cast = texture(768, 384, (c) => {
+                const d = c.createImageData(768, 384);
+                for (let j = 0; j < 384; j++)
+                    for (let i = 0; i < 768; i++) {
+                        const x = i / 135 - 2.835,
+                            y = j / 138 - 1.39;
+                        let a = 0;
+                        for (let [dx, dy, spread, weight] of [
+                            [0.012, 0.019, 0.052, 0.38],
+                            [0.06, 0.09, 0.17, 0.26],
+                            [0.11, 0.18, 0.32, 0.2],
+                        ]) {
+                            let l =
+                                Math.hypot(
+                                    Math.max(0, Math.abs(x - dx) - 1.924),
+                                    Math.max(0, Math.abs(y - dy) - 0.431),
+                                ) - 0.106;
+                            a += weight * Math.exp(-Math.max(l, 0) / spread);
+                        }
+                        let k = (j * 768 + i) * 4;
+                        d.data[k] = 43;
+                        d.data[k + 1] = 36;
+                        d.data[k + 2] = 29;
+                        d.data[k + 3] =
+                            255 * a * Math.min(1, i / 45, (767 - i) / 45, j / 45, (383 - j) / 45);
+                    }
+                c.putImageData(d, 0, 0);
+            });
+            const contact = plane(wallSet, cast, 5.67, 2.78, 0, 0, -0.632, true);
+            const shelf = group(room);
+            const oak = texture(1024, 512, (c) => {
+                const g = c.createLinearGradient(0, 0, 1024, 512);
+                g.addColorStop(0, "#aa8366");
+                g.addColorStop(0.42, "#d7b28b");
+                g.addColorStop(0.88, "#bc926e");
+                g.addColorStop(1, "#977253");
+                c.fillStyle = g;
+                c.fillRect(0, 0, 1024, 512);
+                for (let i = 0; i < 1300; i++) {
+                    c.strokeStyle = Math.random() > 0.48 ? "#603e2316" : "#fff8e219";
+                    let y = Math.random() * 512;
+                    c.beginPath();
+                    c.moveTo(0, y);
+                    c.bezierCurveTo(
+                        330,
+                        y + Math.random() * 15,
+                        540,
+                        y - 9,
+                        1024,
+                        y + Math.random() * 7,
+                    );
+                    c.stroke();
+                }
+            });
+            const table = box(shelf, mat(0x987254, 0.03, 0.61), 8, 0.178, 2, 0, -0.1, 0, 0.024);
+            plane(shelf, oak, 7.98, 1.96, 0, 0, 0).rotation.x = -pi / 2;
+            const foot = plane(shelf, shadowMap, 1.55, 1.35, 0, 0.009, 0, true);
+            foot.rotation.x = -pi / 2;
+            foot.material.opacity = 1;
+            const baseShade = plane(shelf, shadowMap, 2.17, 1.42, 0.346, 0.011, -0.065, true);
+            baseShade.rotation.x = -pi / 2;
+            const gust = texture(96, 512, (c) => {
+                for (let j = 0; j < 96; j++) {
+                    let g = c.createLinearGradient(0, 0, 0, 512),
+                        v = Math.pow(sin((pi * j) / 96), 2);
+                    [0, 0.48, 0.24, 0].forEach((a, i) =>
+                        g.addColorStop([0, 0.21, 0.56, 1][i], "rgba(255,255,255," + a * v + ")"),
+                    );
+                    c.fillStyle = g;
+                    c.fillRect(j, 0, 1, 512);
+                }
+            });
+            const wind = group(ac, 0, -0.505, 0.477);
+            for (let i = -3; i <= 3; i++) plane(wind, gust, 0.82, 1.46, i * 0.418, 0, 0, true);
+
+            const floor2 = shadow.clone();
+            scene.add(floor2);
+            let view = 2,
+                which = 0,
+                split = 0,
+                speed = 0,
+                pulse = 0,
+                flap = 0,
+                mode = 0,
+                swing = false;
+            const states = [
+                { on: false, n: 24, min: 16, max: 30 },
+                { on: false, n: 3, min: 1, max: 5 },
+                { on: false, n: 35, min: 0, max: 100 },
+            ];
+            const state = () => states[which],
+                demo = () => view === 2;
+            function reset() {
+                panX = panY = 0;
+                auto(false);
+                zoom = 1;
+                yaw = [-0.57, -2.23, 0][view];
+                pitch = [0.17, 0.155, 0][view];
+                dirty = true;
+            }
+            function bind(id, fn) {
+                Array.from($(id).children).forEach((b, i) => (b.onclick = () => fn(i)));
+            }
+            function mark(id, k) {
+                Array.from($(id).children).forEach((b, i) =>
+                    b.setAttribute("aria-pressed", i === k),
+                );
+            }
+
+            // Synchronise appliance status and settings.
+            function update() {
+                dirty = true;
+                const s = state();
+                mark("#views", view);
+                mark("#devices", which);
+                mark("#modes", mode);
+                $("#info").hidden = demo();
+                $("#remote").hidden = !demo();
+                $("#note").textContent =
+                    view === 1
+                        ? "The rear cover separates to reveal the batteries. Cell size, count and placement are illustrative."
+                        : "Rotate the blaster to inspect the case, or select Exploded to see how the batteries fit inside.";
+                $("#device").textContent = ["Air conditioner", "Ceiling fan", "Television"][which];
+                $("#status").textContent = s.on
+                    ? [
+                          "On · " +
+                              ["Cool", "Auto", "Dry", "Fan"][mode] +
+                              (swing ? " · Swing" : ""),
+                          "On · Speed " + s.n,
+                          "On · " + (s.n ? s.n + "%" : "Muted"),
+                      ][which]
+                    : "Off";
+                $("#power").setAttribute("aria-pressed", s.on);
+                $("#power").textContent = s.on ? "⏻ Turn off" : "⏻ Turn on";
+                $("#settings").hidden = !s.on;
+                $("#climate").hidden = which !== 0;
+                $("#setting").textContent = ["Temperature", "Speed", "Volume"][which];
+                $("output").textContent = [s.n + "°C", s.n + " / 5", s.n + "%"][which];
+                $("#less").disabled = s.n <= s.min;
+                $("#more").disabled = s.n >= s.max;
+                $("#setting").parentElement.hidden = which === 0 && mode === 3;
+                $("#swing").setAttribute("aria-pressed", swing);
+                $("#swing").textContent = "↕ Blade swing · " + (swing ? "On" : "Off");
+                equipment.visible = demo();
+                [ac, fan, tv].forEach((o, i) => (o.visible = i === which));
+                unit.position.x = demo() ? -2.45 : 0;
+                unit.scale.setScalar(demo() ? 0.85 : 1);
+                unit.rotation.y = demo() ? -0.51 : 0;
+                equipment.position.set(1.22, which === 0 ? 0.24 : 0, 0);
+                equipment.rotation.set(which === 1 ? -0.47 : 0.105, which === 1 ? 0 : 0.22, 0);
+                digits.visible = states[0].on && mode !== 3;
+                digits.children.forEach(
+                    (o, j) =>
+                        (o.visible = segments[String(states[0].n)[Math.floor(j / 7)]].includes(
+                            "abcdefg"[j % 7],
+                        )),
+                );
+                screen.material.map = states[2].on ? picture : null;
+                screen.material.color.set(states[2].on ? 0xffffff : 0x161d26);
+                screen.material.needsUpdate = true;
+                volume.visible = states[2].on;
+                meter.scale.x = states[2].n / 100;
+                meter.position.x = (meter.scale.x - 1) * 1.09;
+                shadow.position.set(unit.position.x, demo() ? -1.55 : -1.85, -0.8);
+                shadow.scale.set(demo() ? 2.1 : view === 1 ? 4.7 : 2.35, 0.35, 1);
+                floor2.visible = demo();
+                floor2.position.set(1.24, -1.55, -0.8);
+                floor2.scale.set(4.6, 0.37, 1);
+            }
+
+            // Animate the infrared command.
+            function send() {
+                pulse = 1.05;
+                $("#notice").classList.add("show");
+                update();
+            }
+            function change(i) {
+                view = i;
+                reset();
+                update();
+            }
+            bind("#views", change);
+            $("#try").onclick = () => change(2);
+            bind("#devices", (i) => {
+                which = i;
+                pulse = 0;
+                reset();
+                update();
+            });
+            bind("#modes", (i) => {
+                mode = i;
+                send();
+            });
+            $("#power").onclick = () => {
+                state().on = !state().on;
+                send();
+            };
+            $("#swing").onclick = () => {
+                swing = !swing;
+                send();
+            };
+            function step(k) {
+                let s = state();
+                s.n = Math.min(s.max, Math.max(s.min, s.n + k * (which === 2 ? 5 : 1)));
+                send();
+            }
+            $("#more").onclick = () => step(1);
+            $("#less").onclick = () => step(-1);
+            window.resumeViewer = () => (dirty = true);
+
+            // Render the current frame.
+            function draw(now) {
+                requestAnimationFrame(draw);
+                if (frameElement.hidden) return;
+                const dt = Math.min(0.075, (now - last) / 1000);
+                last = now;
+                const goal = +(view === 1);
+                if (Math.abs(goal - split) > 0.001) {
+                    split += (goal - split) * (1 - Math.exp(-dt * 6));
+                    dirty = true;
+                } else split = goal;
+                lid.position.z = split * 1.66;
+                cells.position.z = -0.19;
+                back.position.z = -1.67 * split;
+                cells.visible = split > 0.23;
+                if (spin) {
+                    yaw += dt * 0.5;
+                    dirty = true;
+                }
+                if (pulse > 0) {
+                    pulse = Math.max(0, pulse - dt);
+                    dirty = true;
+                }
+                signal.visible = demo() && pulse > 0;
+                led.material.color.set(signal.visible ? 0x15ef82 : 0xffffff);
+                $("#notice").classList.toggle("show", signal.visible);
+                signal.children.forEach(
+                    (o, i) =>
+                        (o.material.opacity = 0.2 + 0.8 * Math.max(0, cos(pulse * 10 + i * 1.5))),
+                );
+                if (demo()) {
+                    if (which === 1) {
+                        const aim = state().on ? state().n * 1.89 : 0;
+                        speed += (aim - speed) * (1 - Math.exp(-2.8 * dt));
+                        if (speed > 0.006) {
+                            rotor.rotation.y += dt * speed;
+                            dirty = true;
+                        }
+                    }
+                    if (which === 0) {
+                        let target = state().on ? 0.76 + (swing ? 0.48 * sin(now * 0.0026) : 0) : 0;
+                        if (Math.abs(flap - target) > 0.001 || state().on) {
+                            flap += (target - flap) * (1 - Math.exp(-dt * 6));
+                            dirty = true;
+                        }
+                        vent.rotation.x = flap;
+                        wind.visible = state().on;
+                        wind.children.forEach((o, i) => {
+                            let u = (now * 0.0008 + 0.06 * i) % 1;
+                            o.rotation.z = (i - 3) * 0.081;
+                            o.position.y = -0.68 - 0.095 * sin(now * 0.003 + i) - 0.2 * flap;
+                            o.position.z = 0.35;
+                            o.scale.y = 0.7 + 0.36 * flap;
+                            o.material.opacity = 0.48 + 0.24 * sin(2 * pi * u);
+                            o.material.color.set([0x319edf, 0x19b599, 0x8574db, 0x71859a][mode]);
+                        });
+                    }
+                }
+                if (!dirty) return;
+                dirty = false;
+                const w = canvas.clientWidth,
+                    h = canvas.clientHeight;
+                if (!w || !h) return;
+                if (
+                    canvas.width !== Math.floor(w * renderer.getPixelRatio()) ||
+                    canvas.height !== Math.floor(h * renderer.getPixelRatio())
+                )
+                    renderer.setSize(w, h, false);
+                cam.aspect = w / h;
+                const top = Math.min(54, h * 0.16),
+                    bot = $("section").offsetTop,
+                    avail = Math.max(65, bot - top);
+                const span = Math.max(
+                    ((demo() ? (which === 0 ? 4.87 : 3.72) : 4.36) * h) / avail,
+                    (demo() ? (which === 0 ? 7.29 : 7.42) : view === 1 ? 5.45 : 3.56) / cam.aspect,
+                );
+                cam.position.z = span / (2 * Math.tan((pi * 28) / 360));
+                cam.zoom = zoom;
+                cam.setViewOffset(w, h, -panX, (h - top - bot) * 0.5 - panY, w, h);
+                cam.updateProjectionMatrix();
+                const installed = demo() && which === 0;
+                room.visible = installed;
+                shadow.visible = !installed;
+                floor2.visible = demo() && !installed;
+                if (installed) {
+                    const H = (span * avail) / h,
+                        W = span * cam.aspect;
+                    const y = H * 0.5 - 1.01;
+                    wallSet.rotation.set(-0.104, -0.144, 0);
+                    wall.scale.set(Math.max(1, W / 10), Math.max(1, H / 5));
+                    trim.position.y = H * 0.5 + 0.29;
+                    equipment.position.set(0.936, y, -0.16);
+                    equipment.rotation.set(-0.104, -0.144, 0);
+                    equipment.position.applyEuler(wallSet.rotation);
+                    contact.position.set(0.936, y, -0.634);
+                    const base = -H * 0.5 + 0.43;
+                    shelf.position.set(-4.52, base, 0.026);
+                    shelf.rotation.y = -0.092;
+                    unit.position.set(-2.09, base + 1.113, 0.387);
+                    unit.rotation.set(0.105 + pitch, -0.529 + yaw, 0);
+                    unit.scale.setScalar(0.713);
+                    foot.position.x = 2.46;
+                    baseShade.position.x = 2.79;
+                    signal.position.set(-2.01, base + 1.68, 0.66);
+                    signal.rotation.z = Math.atan2(y - base - 1.68, 2.77);
+                    indicator.material.color.set(state().on ? 0x13cf91 : 0xa9a59e);
+                    root.rotation.set(0, 0, 0);
+                } else {
+                    signal.position.set(-2.19, 0, 0);
+                    signal.rotation.z = 0;
+                    unit.position.y = unit.position.z = 0;
+                    unit.rotation.x = 0;
+                    root.rotation.set(pitch, yaw, 0, "XYZ");
+                }
+
+                shadow.material.opacity =
+                    Math.max(0, 0.84 - Math.abs(pitch) * 1.5) * (demo() ? Math.abs(cos(yaw)) : 1);
+                renderer.render(scene, cam);
+            }
+            change(2);
+            requestAnimationFrame(draw);
+        </script>
+    </html>
