@@ -97,6 +97,26 @@ const checks = {
     }
   },
 
+  async panel(t) {
+    // The house panel must stay clear of the menu bar while any service in the list is being read.
+    await Promise.all([[1280, 680], [1440, 800], [1024, 768], [2560, 1360]].map(async ([width, height]) => {
+      const page = await open(t, { viewport: { width, height } }); await page.goto(BASE + 'homes/')
+      const gaps = await page.evaluate(async () => {
+        const out = []
+        for (const b of document.querySelectorAll('.ex-list button')) {
+          b.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(requestAnimationFrame)
+          out.push(document.querySelector('.ex-view').getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom)
+        }
+        return out
+      })
+      t.ok(Math.min(...gaps) >= 40, `house panel keeps its space under the menu at ${width} wide (smallest gap ${Math.round(Math.min(...gaps))})`)
+    }))
+    for (const width of [1081, 1180, 1280]) {
+      const page = await open(t, { viewport: { width, height: 700 } })
+      t.ok(await page.evaluate(() => { const l = document.querySelector('.bar .logo').getBoundingClientRect(), n = document.querySelector('.bar nav').getBoundingClientRect(); return n.left - l.right >= 16 && n.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth }), `menu fits at ${width} wide`)
+    }
+  },
+
   async images(t) {
     await Promise.all([DESKTOP, PHONE].map(async (size) => {
       const page = await open(t, size)

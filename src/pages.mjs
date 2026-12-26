@@ -30,7 +30,7 @@ const serviceRows = [
 ]
 
 export const pages = [
-{ slug: '', nav: null, tone: 'dark', title: 'Smart Home Automation & AI Voice Control in Chennai | GNL', desc: 'GNL designs, wires and installs AI voice-controlled homes in Chennai, and supplies smart switches, locks, curtains and lighting to businesses. Book a free consultation.',
+{ slug: '', nav: 'Home', tone: 'dark', title: 'Smart Home Automation & AI Voice Control in Chennai | GNL', desc: 'GNL designs, wires and installs AI voice-controlled homes in Chennai, and supplies smart switches, locks, curtains and lighting to businesses. Book a free consultation.',
 body: (r) => `
 <section class="hero" data-hero data-scene="evening">
   <div class="rooms-bg">
@@ -90,7 +90,7 @@ body: (r) => `
 </div></section>
 ${cta(r, 'Tell us about your place', 'Share a floor plan or a few photos. We will tell you what is possible and what we need to check on site. The first consultation is free.')}` },
 
-{ slug: 'homes', nav: 'Homes', tone: 'light', title: 'Home Automation Services in Chennai | GNL', desc: `Voice-controlled lights, curtains, AC, locks, cameras, sensors, pumps and more, installed in new and existing Chennai homes. Explore all ${services.flatMap((g) => g.items).length} services in an interactive house.`,
+{ slug: 'homes', nav: 'For homes', tone: 'light', title: 'Home Automation Services in Chennai | GNL', desc: `Voice-controlled lights, curtains, AC, locks, cameras, sensors, pumps and more, installed in new and existing Chennai homes. Explore all ${services.flatMap((g) => g.items).length} services in an interactive house.`,
 faq: homeFaq,
 body: (r) => `
 <section class="wrap top"><h1>Everything in your home, on speaking terms</h1><p>Tap any line below and the house will show you what it does.</p></section>
@@ -147,7 +147,7 @@ body: (r) => `
 <section class="wrap band split"><div><h2>Before you say hello</h2><p>Want to hear every command? <a href="${r}homes/">Explore all ${services.flatMap((g) => g.items).length} services</a> in the interactive house.</p></div>${faq(voiceFaq)}</section>
 ${cta(r, 'Teach your home its first word', 'Tell us which assistant you use and we will plan around it.')}` },
 
-{ slug: 'business', nav: 'Business', tone: 'light', title: 'Smart Switch, Lock & Automation Supplier in Chennai | B2B | GNL', desc: 'GNL supplies smart switches, locks, curtain motors, lighting and controls to builders, designers, electrical contractors, hotels and offices, with planning and installation support.',
+{ slug: 'business', nav: 'For business', tone: 'light', title: 'Smart Switch, Lock & Automation Supplier in Chennai | B2B | GNL', desc: 'GNL supplies smart switches, locks, curtain motors, lighting and controls to builders, designers, electrical contractors, hotels and offices, with planning and installation support.',
 body: (r) => `
 <section class="wrap top biz-top"><div><h1>Smart hardware, supplied to your project</h1><p>Buy the products on their own, or have our team plan, install and hand them over. One Chennai contact for switches, locks, lighting, curtains and controls.</p><div class="acts"><a class="btn go" href="#estimate">Build a starting list</a><a class="btn line" href="${r}products/">Browse products</a></div></div>${img(r, 'products/luxeray-switch', 'Glass switch panel with a built-in screen', 1200, 900, 'fetchpriority="high"')}</section>
 

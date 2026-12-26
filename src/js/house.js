@@ -2,7 +2,8 @@ import { speak } from './loop.js'
 const small = matchMedia('(max-width:760px)')
 export function explorer(el) {
   const $ = (s) => el.querySelector(s), cam = $('.cam'), btns = [...el.querySelectorAll('[data-svc]')], devs = [...el.querySelectorAll('[data-dev]')], chips = [...el.querySelectorAll('[data-scene]')]
-  const look = (x, y, z) => { cam.style.transform = `translate(${600 - x * z}px,${436 - y * z}px) scale(${z})` }
+  // keep the frame on the house: never mostly soil below it or empty sky above it
+  const look = (x, y, z) => { if (z > 1) y = Math.max(110 + 340 / z, Math.min(y, 710 - 340 / z)); cam.style.transform = `translate(${600 - x * z}px,${436 - y * z}px) scale(${z})` }
   const tell = (a, b) => { $('[data-said]').textContent = a; $('[data-reply]').textContent = b; speak(el, 1500) }
   const light = (ids) => devs.forEach((d) => d.classList.toggle('on', ids === true || ids.includes(d.dataset.dev)))
   const close = () => btns.forEach((b) => { b.setAttribute('aria-expanded', false); b.nextElementSibling.hidden = true })

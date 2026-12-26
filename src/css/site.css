@@ -52,7 +52,7 @@ p{max-width:62ch;text-wrap:pretty}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:84px}
 .logo img{width:auto;height:58px}.for-dark{display:none}
 .bar nav{display:flex;align-items:center;gap:clamp(16px,2.4vw,36px)}
-.bar nav a:not(.btn){text-decoration:none;font-weight:500;font-size:1rem;padding:12px 0;position:relative}
+.bar nav a:not(.btn){text-decoration:none;white-space:nowrap;font-weight:500;font-size:1rem;padding:12px 0;position:relative}
 .bar nav a:not(.btn)::after{content:"";position:absolute;inset:auto 0 6px;height:3px;border-radius:2px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--out)}
 .bar nav a:hover::after,.bar nav a[aria-current]::after{transform:scaleX(1)}
 .bar .btn{min-height:46px;padding:0 22px}
@@ -158,7 +158,7 @@ details summary .ico{transition:transform .4s var(--out)}details[open] summary .
 /* explorer */
 .explorer{background:var(--ink);color:#fff;padding-block:clamp(36px,5vw,80px)}
 .ex-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(28px,4vw,72px);align-items:start}
-.ex-view{position:sticky;top:100px;min-width:0}
+.ex-view{position:sticky;top:clamp(128px,16vh,220px);min-width:0}
 .ex-stage{border-radius:32px;overflow:hidden;background:linear-gradient(#111f35,#1b2f4c);aspect-ratio:1200/680}
 .ex-say{display:flex;align-items:center;gap:18px;padding:20px 4px;min-height:104px}
 .ex-list h2{font-size:1.35rem;margin:44px 0 10px}.ex-list h2:first-child{margin-top:0}
@@ -168,7 +168,8 @@ details summary .ico{transition:transform .4s var(--out)}details[open] summary .
 .ex-list button strong{display:block;font-weight:560;font-size:1.12rem;line-height:1.4}.ex-list button q{color:var(--fog)}
 .ex-list button:hover strong{color:var(--green)}
 .ex-list button[aria-expanded=true]::before{background:var(--green);box-shadow:0 0 0 5px #36f16c33}.ex-list button[aria-expanded=true] q{color:var(--green)}
-.ex-list li p{padding:0 12px 20px 26px;color:#d6dfe9}
+.ex-list button:focus-visible{outline-offset:-3px;border-radius:12px}
+.ex-list li p{padding:4px 12px 20px 26px;color:#d6dfe9}
 
 /* house drawing */
 .house{width:100%;height:100%;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke:#7f95b0;stroke-width:2.500}
@@ -302,6 +303,7 @@ legend{font-weight:560;margin-bottom:12px;padding:0}
 @keyframes out{to{opacity:0}}@keyframes come{from{opacity:0;transform:translateY(22px)}}
 .bar{view-transition-name:bar}.wa{view-transition-name:wa}
 
+@media(min-width:761px){.ex-list{padding-bottom:max(110px,630px - 50vh)}}
 @media(max-width:1080px){
   .bar nav{position:fixed;inset:0;height:100dvh;background:var(--ink);color:#fff;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:90px var(--edge) 40px;visibility:hidden;opacity:0;transition:opacity .3s,visibility .3s;overflow:auto}
   .bar nav a:not(.btn){font:400 clamp(1.600rem,7vw,2.400rem)/1.2 var(--display);letter-spacing:-.045em;padding:13px 0}.bar nav .btn{margin-top:26px;min-height:54px}

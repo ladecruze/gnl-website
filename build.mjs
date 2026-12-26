@@ -14,7 +14,7 @@ const faqLd = (l) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', ma
 
 function render(p, preview) {
   const r = p.slug === '404' ? (preview ? '/gnl-website/' : '/') : p.slug ? '../' : './'
-  const links = pages.filter((x) => x.nav).map((x) => `<a href="${r}${x.slug}/"${x === p ? ' aria-current="page"' : ''}>${x.nav.replace('&', '&amp;')}</a>`).join('')
+  const links = pages.filter((x) => x.nav).map((x) => `<a href="${r}${x.slug && x.slug + '/'}"${x === p ? ' aria-current="page"' : ''}>${x.nav.replace('&', '&amp;')}</a>`).join('')
   const canonical = site.url + (p.slug ? p.slug + '/' : '')
   const e = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
   return `<!doctype html>
