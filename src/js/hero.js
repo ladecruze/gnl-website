@@ -10,7 +10,8 @@ export function hero(el) {
   const $ = (s) => el.querySelector(s), said = $('[data-said]'), reply = $('[data-reply]'), chips = [...el.querySelectorAll('[data-cmd]')]
   let typing
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
-  const fetchRooms = () => el.querySelectorAll('[data-src],[data-srcset]').forEach((n) => { if (n.dataset.srcset) { n.srcset = n.dataset.srcset; delete n.dataset.srcset } if (n.dataset.src) { n.src = n.dataset.src; delete n.dataset.src } })
+  const from = location.href, abs = (u) => new URL(u, from).href // the address may already have changed when this runs
+  const fetchRooms = () => el.querySelectorAll('[data-src],[data-srcset]').forEach((n) => { if (n.dataset.srcset) { n.srcset = abs(n.dataset.srcset); delete n.dataset.srcset } if (n.dataset.src) { n.src = abs(n.dataset.src); delete n.dataset.src } })
   const idle = setTimeout(fetchRooms, 1800)
   function play(name, heard) {
     const s = scenes[name]; fetchRooms(); clearInterval(typing); speak(el, 1700)

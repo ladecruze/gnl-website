@@ -114,6 +114,7 @@ const checks = {
       }
       await page.goto(BASE); await page.click('[data-cmd=movie]'); await page.waitForTimeout(2600)
       t.ok(await page.evaluate(() => { const e = document.querySelector('[data-room=movie]'); return +getComputedStyle(e).opacity > .95 && e.querySelector('img').naturalWidth > 0 && document.querySelector('[data-r=curtains]').textContent === 'Closed' }), 'movie command changes the room')
+      const sizes = await page.$$eval('.rooms-bg img', (l) => l.map((i) => i.naturalWidth + 'x' + i.naturalHeight + getComputedStyle(i).objectPosition)); t.ok(new Set(sizes).size === 1, `room pictures share one frame: ${sizes}`)
       await page.goto(BASE + 'homes/')
       const total = await page.locator('[data-svc]').count()
       for (let i = 0; i < total; i++) { const b = page.locator('[data-svc]').nth(i), id = await b.getAttribute('data-svc'); await b.click(); t.ok(await page.locator('[data-dev].on').count() > 0, `${id} lights up in the house`) }
