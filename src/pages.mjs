@@ -12,6 +12,20 @@ export const waIcon = `<svg class="ico fill" viewBox="0 0 24 24" aria-hidden="tr
 const img = (r, src, alt, w, h, extra = 'loading="lazy"') => `<img src="${r}assets/images/${src}.webp" alt="${esc(alt)}" width="${w}" height="${h}" ${extra} decoding="async">`
 const loop = (cls = '') => `<canvas class="loop ${cls}" data-loop aria-hidden="true"></canvas>`
 const faq = (list) => `<div class="faq">${list.map(([q, a]) => `<details name="faq"><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}</div>`
+// The two pictures under the hero. Each spot is [left %, top %, where its label opens, name, text].
+const places = [
+  { id: 'home', pic: 'rooms/home-lounge', alt: 'Living room with warm lighting, curtains and a smart lock on the front door', link: 'homes/', action: 'See home automation', text: 'We plan it, wire it, install it and show the whole family how to use it.', spots: [
+    [67.3, 38, 'left', 'Curtains', 'Open at sunrise and close for a film, by voice or on a schedule.'],
+    [23.6, 16, 'right', 'Lights', 'Say “dim the lights” and the room settles into a soft glow.'],
+    [80, 59, 'left', 'Wall switch', 'Works by hand too, so guests never need an app.'],
+    [88.6, 48, 'up', 'Door lock', 'Opens with a fingerprint or a PIN. Nobody carries a key.'],
+  ] },
+  { id: 'business', pic: 'rooms/hotel-corridor', alt: 'Hotel corridor with a smart lock on every room door', link: 'business/', action: 'See business supply', text: 'Switches, locks, lighting and controls for builders, hotels, designers and dealers.', spots: [
+    [90, 52, 'up', 'Room locks', 'Guests use a card. The front desk sets up each one with an encoder.'],
+    [69.7, 50, 'up', 'Door panels', 'Do not disturb or room service, shown outside every room.'],
+    [44.2, 14.7, 'right', 'Lighting', 'Downlights and strips, supplied with matching drivers.'],
+  ] },
+]
 const cta = (r, title, text, kind = 'home') => `
 <section class="cta"><div class="wrap">${loop('cta-loop')}
 <h2>${title}</h2><p>${text}</p>
@@ -55,9 +69,14 @@ body: (r) => `
   </div>
 </section>
 
-<section class="doors">
-  <a class="door" href="${r}homes/">${img(r, 'rooms/apartment-lounge', 'Finished living room seen from the front door', 960, 988)}<span><strong>For your home</strong><em>We plan it, wire it, install it and show the whole family how to use it.</em><b>See home automation</b></span></a>
-  <a class="door" href="${r}business/">${img(r, 'products/track-lights', 'Magnetic track lights ready for installation', 855, 1190)}<span><strong>For your business</strong><em>Switches, locks, lighting and controls for builders, hotels, designers and dealers.</em><b>See business supply</b></span></a>
+<section class="wrap band places" data-places>
+  <div class="places-top"><h2>One home, or a hundred doors</h2>
+    <div class="switch" role="tablist" aria-label="What are you planning?"><button role="tab" id="place-home" aria-controls="places-home" aria-selected="true">For your home</button><button role="tab" id="place-business" aria-controls="places-business" aria-selected="false" tabindex="-1">For your business</button></div>
+  </div>
+  <div class="places-stage">${places.map((p, i) => `<div class="place${i ? '' : ' on'}" role="tabpanel" id="places-${p.id}" aria-labelledby="place-${p.id}"${i ? ' inert' : ''}>
+    <div class="view"><div class="view-in">${img(r, p.pic, p.alt, 1600, 900)}${p.spots.map(([x, y, side, name, text], n) => `<div class="spot ${side}${x < 50 ? ' wide' : ''}" style="--x:${x}%;--y:${y}%"><button aria-expanded="${!n}" aria-label="${name}">${icon('plus')}</button><p><strong>${name}</strong>${text}</p></div>`).join('')}</div></div>
+    <div class="place-card"><p>${p.text}</p><a class="btn ink" href="${r}${p.link}">${p.action}</a></div>
+  </div>`).join('')}</div>
 </section>
 
 <section class="wrap band what" data-rows>

@@ -1,4 +1,4 @@
-// The seven release checks. Run all with `npm test`, or some with `npm test -- links spelling`.
+// The release checks. Run all with `npm test`, or some with `npm test -- links spelling`.
 // Needs Google Chrome. Set CHROME to its path if it is not found.
 import { chromium } from 'playwright-core'
 import { existsSync } from 'node:fs'
@@ -50,6 +50,8 @@ const checks = {
         const n = await page.locator('main button, main summary').count()
         for (let i = 0; i < n; i++) {
           const b = page.locator('main button, main summary').nth(i)
+          const tab = await b.count() && await b.evaluate((e) => e.closest('[role=tabpanel][inert]')?.getAttribute('aria-labelledby'))
+          if (tab) { await page.click('#' + tab); await page.waitForTimeout(1000) } // open the picture that holds this button
           if (!await b.isVisible() || await b.isDisabled() || await b.getAttribute('data-mic') !== null || await b.getAttribute('type') === 'submit' || await b.getAttribute('name') === 'via') continue
           const label = (await b.getAttribute('aria-label') || await b.textContent()).trim().slice(0, 40)
           const selected = await b.evaluate((e) => ['aria-pressed', 'aria-selected'].some((a) => e.getAttribute(a) === 'true'))
@@ -114,6 +116,27 @@ const checks = {
     for (const width of [1081, 1180, 1280]) {
       const page = await open(t, { viewport: { width, height: 700 } })
       t.ok(await page.evaluate(() => { const l = document.querySelector('.bar .logo').getBoundingClientRect(), n = document.querySelector('.bar nav').getBoundingClientRect(); return n.left - l.right >= 16 && n.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth }), `menu fits at ${width} wide`)
+    }
+  },
+
+  async places(t) {
+    // Home or business: the switch changes the picture, and every label opens fully inside it without covering another spot.
+    for (const [width, height] of [[1440, 900], [390, 844], [820, 1100], [2560, 1300]]) {
+      const page = await open(t, { viewport: { width, height } }); await page.locator('.places').scrollIntoViewIfNeeded()
+      for (const id of ['home', 'business']) {
+        await page.click(`#place-${id}`); await page.waitForTimeout(1100)
+        t.ok(await page.evaluate((id) => { const p = document.querySelector(`#places-${id}`); return getComputedStyle(p).visibility === 'visible' && p.querySelector('img').naturalWidth > 0 && !p.inert && document.querySelectorAll('.place.on').length === 1 }, id), `${id} picture shows at ${width}`)
+        for (const b of await page.locator(`#places-${id} .spot button`).all()) {
+          if (!await b.isVisible()) continue
+          if (await b.getAttribute('aria-expanded') === 'false') await b.click()
+          await page.waitForTimeout(500)
+          const bad = await b.evaluate((b) => { const v = b.closest('.view').getBoundingClientRect(), p = b.nextElementSibling.getBoundingClientRect(), hit = (r) => r.width && r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top
+            if (p.left < v.left || p.right > v.right || p.top < v.top || p.bottom > v.bottom) return 'is cut off'
+            if ([...b.closest('.view').querySelectorAll('.spot button')].some((x) => hit(x.getBoundingClientRect()))) return 'covers a spot'
+            if (hit(b.closest('.place').querySelector('.place-card').getBoundingClientRect())) return 'covers the text' })
+          t.ok(!bad, `${id} "${await b.getAttribute('aria-label')}" label ${bad} at ${width}`)
+        }
+      }
     }
   },
 

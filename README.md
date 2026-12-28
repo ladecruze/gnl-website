@@ -10,7 +10,7 @@ Static site for homes (B2C) and business supply (B2B). No backend and no framewo
 ```sh
 npm install
 npm run build   # writes docs/ and dist/
-npm test        # the seven release checks, needs Google Chrome
+npm test        # the release checks, needs Google Chrome
 npm test -- links spelling   # only some of them
 ```
 
