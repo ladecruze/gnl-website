@@ -24,8 +24,6 @@ const cta = (r, title, text, kind = 'home') => `
 <h2>${title}</h2><p>${text}</p>
 <div class="acts"><a class="btn ink" href="${r}contact/${kind === 'business' ? '?for=business' : ''}">${kind === 'business' ? 'Request a quote' : 'Plan my home'}</a><a class="btn line" href="${wa(kind === 'business' ? 'Hello GNL, I would like to discuss supply for a project.' : 'Hello GNL, I would like a free consultation.')}" target="_blank" rel="noopener">${waIcon}Chat on WhatsApp</a></div>
 </div></section>`
-const studioLinks = (r) => [['switches', 'Touch switches', 'Pick the size, layout, glass and bezel.'], ['curtains', 'Curtain motor', 'Open and close it, or look inside the track.'], ['infrared', 'IR remote', 'Take it apart, then try the AC controls.']]
-  .map(([id, n, t]) => `<a class="model" href="${r}studio/?tab=${id}"><img src="${r}assets/3d/previews/${id}.webp" alt="3D model of the ${n.toLowerCase()}" width="720" height="560" loading="lazy" decoding="async"><strong>${n}</strong><span>${t}</span></a>`).join('')
 
 // The Solutions section from GNL's earlier page: [name, text, link, link text, icon path].
 const solutions = [
@@ -76,11 +74,6 @@ ${doors(r)}
     <a class="energy-btn" href="${r}contact/?plan=an+energy+audit">Get Energy Audit</a></div>
   <div class="meter"><p class="meter-top">Real-Time Energy Efficiency Report<i></i></p><p class="meter-value">-<span data-count-to="30">30</span>%</p><p class="meter-label">Lower Power Bills, Higher Performance</p><div class="meter-track"><div></div></div></div>
 </div></section>
-
-<section class="wrap band studio-teaser">
-  <div class="head"><h2>Pick it up. Turn it around.</h2><p>Our 3D studio lets you hold a product before you buy it. Rotate it, change the finish and switch it on.</p></div>
-  <div class="models">${studioLinks(r)}</div>
-</section>
 
 <section class="voices"><div class="wrap">
   <h2>From homes we have worked on</h2>

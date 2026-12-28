@@ -126,11 +126,11 @@ const checks = {
         await page.evaluate(([at, still]) => { const e = document.querySelector('.doors'), p = e.firstElementChild; if (still) e.querySelectorAll('.doors-text')[at].scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - p.offsetHeight) * (at ? .92 : .03), behavior: 'instant' }) }, [at, still]); await page.waitForTimeout(1100)
         const r = await page.evaluate((at) => {
           const s = document.querySelector('.doors-stage').getBoundingClientRect(), d = document.querySelectorAll('.doors-text')[at], b = d.getBoundingClientRect(), a = d.querySelector('a'), l = a.getBoundingClientRect(), bar = document.querySelector('.bar').getBoundingClientRect()
-          return { seen: +getComputedStyle(d).opacity >= .99, fits: b.top >= s.top - 1 && b.bottom <= s.bottom + 1 && b.right <= s.right + 1, top: document.elementFromPoint(l.x + 20, l.y + l.height / 2) === a, bar: s.top - bar.bottom, href: a.href, pics: [...document.querySelectorAll('.doors-stage img')].every((i) => i.naturalWidth > 0) }
+          return { seen: +getComputedStyle(d).opacity >= .99, fits: b.top >= s.top - 1 && b.bottom <= s.bottom + 1 && b.right <= s.right + 1, top: document.elementFromPoint(l.x + 20, l.y + l.height / 2) === a, edges: Math.max(Math.abs(s.left), Math.abs(innerWidth - s.right), Math.abs(document.querySelector('.hero').getBoundingClientRect().bottom - document.querySelector('.doors').getBoundingClientRect().top), Math.abs(document.querySelector('.doors').getBoundingClientRect().bottom - document.querySelector('.solutions').getBoundingClientRect().top)), under: b.top - bar.bottom, href: a.href, pics: [...document.querySelectorAll('.doors-stage img')].every((i) => i.naturalWidth > 0) }
         }, at)
         const n = `${at ? 'business' : 'home'} at ${width}x${height}${still ? ' still' : ''}`
         t.ok(r.seen, `${n}: text is not shown`); t.ok(r.fits, `${n}: text leaves the picture`); t.ok(r.top, `${n}: button is covered`); t.ok(r.pics, `${n}: a picture is missing`); t.ok(r.href === BASE + to, `${n}: links to ${r.href}`)
-        if (!still) t.ok(r.bar >= 8, `${n}: picture is under the menu bar (${r.bar})`)
+        t.ok(r.edges < 1.5, `${n}: white space around the picture (${r.edges})`); if (!still) t.ok(r.under >= 8, `${n}: text is under the menu bar (${r.under})`)
       }
       if (still) return
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))

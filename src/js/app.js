@@ -26,11 +26,6 @@ function mount() {
   use('[data-quotes]', (el) => { const go = (n) => el.scrollBy({ left: n * el.firstElementChild.offsetWidth, behavior: 'smooth' }); $('[data-prev]', main).onclick = () => go(-1); $('[data-next]', main).onclick = () => go(1) })
   // details[name] exclusivity for browsers that do not support it yet
   all('details[name]', main).forEach((d) => d.addEventListener('toggle', () => d.open && all(`details[name="${d.name || d.getAttribute('name')}"]`, main).forEach((o) => o !== d && (o.open = false))))
-  if (matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) use('.model', (el) => {
-    const im = $('img', el)
-    el.onpointermove = (e) => { const r = im.getBoundingClientRect(); im.style.transform = `perspective(900px) rotateY(${((e.clientX - r.left) / r.width - .5) * 12}deg) rotateX(${((e.clientY - r.top) / r.height - .5) * -10}deg)` }
-    el.onpointerleave = () => (im.style.transform = '')
-  })
   use('.cta', (el) => { const io = new IntersectionObserver(([e]) => e.isIntersecting && speak(el, 1400), { threshold: .5 }); io.observe(el); return () => io.disconnect() })
   use('.voice-hero', (el) => { const id = setInterval(() => speak(el, 1800), 4200); speak(el, 1800); return () => clearInterval(id) })
 }
