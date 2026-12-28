@@ -182,6 +182,21 @@ const checks = {
     }))
   },
 
+  async business(t) {
+    // Each of the five buildings opens, one at a time, with all its text inside the picture.
+    await Promise.all([[1440, 900], [390, 844], [360, 640], [820, 1100], [1100, 700], [2560, 1300]].map(async ([width, height]) => {
+      const page = await open(t, { viewport: { width, height } }); await page.goto(BASE + 'business/'); const bays = page.locator('.bay'); t.ok(await bays.count() === 5, 'five buildings')
+      for (const i of [1, 2, 3, 4, 0]) {
+        await bays.nth(i).locator('button').click(); await page.waitForFunction((i) => +getComputedStyle(document.querySelectorAll('.bay-text')[i]).opacity > .99, i, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(1100)
+        const r = await page.evaluate((i) => {
+          const all = [...document.querySelectorAll('.bay')], b = all[i], o = b.getBoundingClientRect(), h = b.querySelector('button').getBoundingClientRect(), x = b.querySelector('.bay-text'), q = x.getBoundingClientRect(), img = b.querySelector('img')
+          return { one: all.filter((e) => e.classList.contains('open') && e.querySelector('button').ariaExpanded === 'true').length === 1 && b.classList.contains('open'), seen: +getComputedStyle(x).opacity > .99, fits: h.top >= o.top + 8 && h.bottom <= q.top + 1 && q.right <= o.right + 1 && q.bottom <= o.bottom + 1, pic: img.naturalWidth > 0, under: o.top < 60 }
+        }, i)
+        t.ok(r.one, `building ${i} opens alone at ${width}`); t.ok(r.seen && r.fits, `building ${i} text fits at ${width}: ${JSON.stringify(r)}`); t.ok(r.pic, `building ${i} picture at ${width}`); if (width < 761) t.ok(!r.under, `building ${i} stays below the menu at ${width}`)
+      }
+    }))
+  },
+
   async images(t) {
     await Promise.all([DESKTOP, PHONE].map(async (size) => {
       const page = await open(t, size)

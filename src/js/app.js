@@ -7,6 +7,7 @@ import { tabs } from './tabs.js'
 import { doors } from './doors.js'
 import { energy } from './energy.js'
 import { reviews } from './reviews.js'
+import { bays } from './bays.js'
 
 const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)]
 const body = document.body, bar = $('.bar'), burger = $('.burger'), main = $('#main')
@@ -23,8 +24,8 @@ function mount() {
   mountLoops(document)
   const use = (sel, f) => all(sel, main).forEach((el) => { const c = f(el); if (typeof c === 'function') clean.push(c) })
   use('[data-hero]', hero); use('[data-house]', explorer); use('[data-day]', day); use('[data-doors]', doors); use('[data-energy]', energy); use('[data-shop]', shop); use('[data-estimate]', estimate)
-  use('[data-planner]', planner); use('[data-studio]', studio); use('[data-tabs]', (el) => { tabs(el, (b) => all('[role=tabpanel]', el).forEach((p) => (p.hidden = p.id !== b.getAttribute('aria-controls')))) })
-  use('[data-reviews]', reviews)
+  use('[data-planner]', planner); use('[data-studio]', studio)
+  use('[data-reviews]', reviews); use('[data-bays]', bays)
   // details[name] exclusivity for browsers that do not support it yet
   all('details[name]', main).forEach((d) => d.addEventListener('toggle', () => d.open && all(`details[name="${d.name || d.getAttribute('name')}"]`, main).forEach((o) => o !== d && (o.open = false))))
   use('.cta', (el) => { const io = new IntersectionObserver(([e]) => e.isIntersecting && speak(el, 1400), { threshold: .5 }); io.observe(el); return () => io.disconnect() })
