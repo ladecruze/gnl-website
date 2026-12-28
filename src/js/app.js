@@ -4,7 +4,7 @@ import { explorer, day } from './house.js'
 import { shop, estimate, planner, count, onList } from './enquiry.js'
 import { studio } from './studio.js'
 import { tabs } from './tabs.js'
-import { places } from './places.js'
+import { plan } from './plan.js'
 
 const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)]
 const body = document.body, bar = $('.bar'), burger = $('.burger'), main = $('#main')
@@ -18,7 +18,7 @@ function mount() {
   clean.forEach((f) => f()); clean = []
   mountLoops(document)
   const use = (sel, f) => all(sel, main).forEach((el) => { const c = f(el); if (typeof c === 'function') clean.push(c) })
-  use('[data-hero]', hero); use('[data-house]', explorer); use('[data-day]', day); use('[data-places]', places); use('[data-shop]', shop); use('[data-estimate]', estimate)
+  use('[data-hero]', hero); use('[data-house]', explorer); use('[data-day]', day); use('[data-plan]', plan); use('[data-shop]', shop); use('[data-estimate]', estimate)
   use('[data-planner]', planner); use('[data-studio]', studio); use('[data-tabs]', (el) => { tabs(el, (b) => all('[role=tabpanel]', el).forEach((p) => (p.hidden = p.id !== b.getAttribute('aria-controls')))) })
   use('[data-rows]', (el) => { const pics = all('figure img', el); all('details', el).forEach((d, i) => d.addEventListener('toggle', () => d.open && pics.forEach((p, j) => p.classList.toggle('on', i === j)))) })
   use('[data-quotes]', (el) => { const go = (n) => el.scrollBy({ left: n * el.firstElementChild.offsetWidth, behavior: 'smooth' }); $('[data-prev]', main).onclick = () => go(-1); $('[data-next]', main).onclick = () => go(1) })

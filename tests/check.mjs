@@ -50,8 +50,6 @@ const checks = {
         const n = await page.locator('main button, main summary').count()
         for (let i = 0; i < n; i++) {
           const b = page.locator('main button, main summary').nth(i)
-          const tab = await b.count() && await b.evaluate((e) => e.closest('[role=tabpanel][inert]')?.getAttribute('aria-labelledby'))
-          if (tab) { await page.click('#' + tab); await page.waitForTimeout(1000) } // open the picture that holds this button
           if (!await b.isVisible() || await b.isDisabled() || await b.getAttribute('data-mic') !== null || await b.getAttribute('type') === 'submit' || await b.getAttribute('name') === 'via') continue
           const label = (await b.getAttribute('aria-label') || await b.textContent()).trim().slice(0, 40)
           const selected = await b.evaluate((e) => ['aria-pressed', 'aria-selected'].some((a) => e.getAttribute(a) === 'true'))
@@ -119,25 +117,19 @@ const checks = {
     }
   },
 
-  async places(t) {
-    // Home or business: the switch changes the picture, and every label opens fully inside it without covering another spot.
-    for (const [width, height] of [[1440, 900], [390, 844], [820, 1100], [2560, 1300]]) {
-      const page = await open(t, { viewport: { width, height } }); await page.locator('.places').scrollIntoViewIfNeeded()
-      for (const id of ['home', 'business']) {
-        await page.click(`#place-${id}`); await page.waitForTimeout(1100)
-        t.ok(await page.evaluate((id) => { const p = document.querySelector(`#places-${id}`); return getComputedStyle(p).visibility === 'visible' && p.querySelector('img').naturalWidth > 0 && !p.inert && document.querySelectorAll('.place.on').length === 1 }, id), `${id} picture shows at ${width}`)
-        for (const b of await page.locator(`#places-${id} .spot button`).all()) {
-          if (!await b.isVisible()) continue
-          if (await b.getAttribute('aria-expanded') === 'false') await b.click()
-          await page.waitForTimeout(500)
-          const bad = await b.evaluate((b) => { const v = b.closest('.view').getBoundingClientRect(), p = b.nextElementSibling.getBoundingClientRect(), hit = (r) => r.width && r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top
-            if (p.left < v.left || p.right > v.right || p.top < v.top || p.bottom > v.bottom) return 'is cut off'
-            if ([...b.closest('.view').querySelectorAll('.spot button')].some((x) => hit(x.getBoundingClientRect()))) return 'covers a spot'
-            if (hit(b.closest('.place').querySelector('.place-card').getBoundingClientRect())) return 'covers the text' })
-          t.ok(!bad, `${id} "${await b.getAttribute('aria-label')}" label ${bad} at ${width}`)
-        }
+  async plan(t) {
+    // Each name shows its own picture, its text fits inside the frame, and its link leads to the right page.
+    await Promise.all([[1440, 900], [390, 844], [820, 1100], [2560, 1300], [1100, 700]].map(async ([width, height]) => {
+      const page = await open(t, { viewport: { width, height } }); await page.locator('.plan-stage').scrollIntoViewIfNeeded()
+      for (const [id, to] of [['hotel', 'business/'], ['building', 'business/'], ['home', 'homes/']]) {
+        await page.click(`[data-plan-for=${id}]`); await page.mouse.move(2, 2); await page.waitForTimeout(1200)
+        const r = await page.evaluate((id) => {
+          const f = document.querySelector('.plan-stage').getBoundingClientRect(), b = document.querySelector(`[data-plan-for=${id}]`), a = b.parentNode.querySelector('a'), l = a.getBoundingClientRect(), n = document.querySelector('.plan-names').getBoundingClientRect(), on = [...document.querySelectorAll('.plan-pics .on')]
+          return { one: on.length === 1 && on[0].dataset.pic === id && getComputedStyle(on[0]).opacity === '1' && on[0].querySelector('img').naturalWidth > 0, fits: n.top >= f.top && n.bottom <= f.bottom && l.height > 40 && l.right < f.right, href: a.href }
+        }, id)
+        t.ok(r.one, `${id} picture shows at ${width}`); t.ok(r.fits, `${id} text fits at ${width}`); t.ok(r.href === BASE + to, `${id} links to ${r.href}`)
       }
-    }
+    }))
   },
 
   async images(t) {
