@@ -33,3 +33,4 @@ Coved
 Zigbee
 Downlights
 Dimmable
+ACs

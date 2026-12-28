@@ -4,7 +4,7 @@ import { explorer, day } from './house.js'
 import { shop, estimate, planner, count, onList } from './enquiry.js'
 import { studio } from './studio.js'
 import { tabs } from './tabs.js'
-import { plan } from './plan.js'
+import { doors } from './doors.js'
 
 const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)]
 const body = document.body, bar = $('.bar'), burger = $('.burger'), main = $('#main')
@@ -16,11 +16,12 @@ all('.bar img, .foot img').forEach((i) => (i.src = i.src))
 let clean = []
 function mount() {
   clean.forEach((f) => f()); clean = []
+  // Fix the full address of pictures that load later: the page address may have changed by then.
+  all('img[loading=lazy]').forEach((i) => { if (!i.complete || !i.naturalWidth) i.src = i.src })
   mountLoops(document)
   const use = (sel, f) => all(sel, main).forEach((el) => { const c = f(el); if (typeof c === 'function') clean.push(c) })
-  use('[data-hero]', hero); use('[data-house]', explorer); use('[data-day]', day); use('[data-plan]', plan); use('[data-shop]', shop); use('[data-estimate]', estimate)
+  use('[data-hero]', hero); use('[data-house]', explorer); use('[data-day]', day); use('[data-doors]', doors); use('[data-shop]', shop); use('[data-estimate]', estimate)
   use('[data-planner]', planner); use('[data-studio]', studio); use('[data-tabs]', (el) => { tabs(el, (b) => all('[role=tabpanel]', el).forEach((p) => (p.hidden = p.id !== b.getAttribute('aria-controls')))) })
-  use('[data-rows]', (el) => { const pics = all('figure img', el); all('details', el).forEach((d, i) => d.addEventListener('toggle', () => d.open && pics.forEach((p, j) => p.classList.toggle('on', i === j)))) })
   use('[data-quotes]', (el) => { const go = (n) => el.scrollBy({ left: n * el.firstElementChild.offsetWidth, behavior: 'smooth' }); $('[data-prev]', main).onclick = () => go(-1); $('[data-next]', main).onclick = () => go(1) })
   // details[name] exclusivity for browsers that do not support it yet
   all('details[name]', main).forEach((d) => d.addEventListener('toggle', () => d.open && all(`details[name="${d.name || d.getAttribute('name')}"]`, main).forEach((o) => o !== d && (o.open = false))))

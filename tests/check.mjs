@@ -117,19 +117,39 @@ const checks = {
     }
   },
 
-  async plan(t) {
-    // Each name shows its own picture, its text fits inside the frame, and its link leads to the right page.
-    await Promise.all([[1440, 900], [390, 844], [820, 1100], [2560, 1300], [1100, 700]].map(async ([width, height]) => {
-      const page = await open(t, { viewport: { width, height } }); await page.locator('.plan-stage').scrollIntoViewIfNeeded()
-      for (const [id, to] of [['hotel', 'business/'], ['building', 'business/'], ['home', 'homes/']]) {
-        await page.click(`[data-plan-for=${id}]`); await page.mouse.move(2, 2); await page.waitForTimeout(1200)
-        const r = await page.evaluate((id) => {
-          const f = document.querySelector('.plan-stage').getBoundingClientRect(), b = document.querySelector(`[data-plan-for=${id}]`), a = b.parentNode.querySelector('a'), l = a.getBoundingClientRect(), n = document.querySelector('.plan-names').getBoundingClientRect(), on = [...document.querySelectorAll('.plan-pics .on')]
-          return { one: on.length === 1 && on[0].dataset.pic === id && getComputedStyle(on[0]).opacity === '1' && on[0].querySelector('img').naturalWidth > 0, fits: n.top >= f.top && n.bottom <= f.bottom && l.height > 40 && l.right < f.right, href: a.href }
-        }, id)
-        t.ok(r.one, `${id} picture shows at ${width}`); t.ok(r.fits, `${id} text fits at ${width}`); t.ok(r.href === BASE + to, `${id} links to ${r.href}`)
+  async doors(t) {
+    // The home picture slides apart on scroll. Each half of the story is readable, clickable and inside the frame.
+    await Promise.all([[1440, 900], [390, 844], [360, 640], [820, 1100], [2560, 1300], [1100, 700], [844, 390], ['still', 900]].map(async ([w, height]) => {
+      const still = w === 'still' || height < 520, width = w === 'still' ? 1280 : w
+      const page = await open(t, { viewport: { width, height }, reducedMotion: w === 'still' ? 'reduce' : 'no-preference' })
+      for (const [at, to] of [[0, 'homes/'], [1, 'business/'], [0, 'homes/']]) {
+        await page.evaluate(([at, still]) => { const e = document.querySelector('.doors'), p = e.firstElementChild; if (still) e.querySelectorAll('.doors-text')[at].scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - p.offsetHeight) * (at ? .92 : .03), behavior: 'instant' }) }, [at, still]); await page.waitForTimeout(1100)
+        const r = await page.evaluate((at) => {
+          const s = document.querySelector('.doors-stage').getBoundingClientRect(), d = document.querySelectorAll('.doors-text')[at], b = d.getBoundingClientRect(), a = d.querySelector('a'), l = a.getBoundingClientRect(), bar = document.querySelector('.bar').getBoundingClientRect()
+          return { seen: +getComputedStyle(d).opacity >= .99, fits: b.top >= s.top - 1 && b.bottom <= s.bottom + 1 && b.right <= s.right + 1, top: document.elementFromPoint(l.x + 20, l.y + l.height / 2) === a, bar: s.top - bar.bottom, href: a.href, pics: [...document.querySelectorAll('.doors-stage img')].every((i) => i.naturalWidth > 0) }
+        }, at)
+        const n = `${at ? 'business' : 'home'} at ${width}x${height}${still ? ' still' : ''}`
+        t.ok(r.seen, `${n}: text is not shown`); t.ok(r.fits, `${n}: text leaves the picture`); t.ok(r.top, `${n}: button is covered`); t.ok(r.pics, `${n}: a picture is missing`); t.ok(r.href === BASE + to, `${n}: links to ${r.href}`)
+        if (!still) t.ok(r.bar >= 8, `${n}: picture is under the menu bar (${r.bar})`)
       }
+      if (still) return
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+      await page.keyboard.press('Tab') // so that focus counts as keyboard focus
+      await page.locator('.doors-text a').nth(1).focus(); await page.waitForTimeout(1300)
+      t.ok(await page.evaluate(() => +getComputedStyle(document.querySelectorAll('.doors-text')[1]).opacity >= .99), `keyboard reaches the business link at ${width}`)
     }))
+  },
+
+  async solutions(t) {
+    // Each of the six links opens the right 3D model, or the enquiry form with its topic ticked.
+    const page = await open(t, DESKTOP), links = await page.$$eval('.solutions li a', (l) => l.map((a) => a.href))
+    t.ok(links.length === 6, `${links.length} solutions`)
+    for (let i = 0; i < links.length; i++) {
+      await page.goto(BASE); await page.locator('.solutions li a').nth(i).click(); await page.waitForURL(links[i]); await page.waitForTimeout(500)
+      const q = new URL(links[i]).searchParams
+      if (q.get('tab')) t.ok(await page.locator(`[role=tab][data-model=${q.get('tab')}]`).getAttribute('aria-selected') === 'true', `${links[i]} opens its model`)
+      else t.ok(await page.$$eval('[name=topic]:checked', (l) => l.map((x) => x.value).join()) === q.get('topic'), `${links[i]} ticks its topic`)
+    }
   },
 
   async images(t) {

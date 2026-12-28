@@ -12,15 +12,13 @@ export const waIcon = `<svg class="ico fill" viewBox="0 0 24 24" aria-hidden="tr
 const img = (r, src, alt, w, h, extra = 'loading="lazy"') => `<img src="${r}assets/images/${src}.webp" alt="${esc(alt)}" width="${w}" height="${h}" ${extra} decoding="async">`
 const loop = (cls = '') => `<canvas class="loop ${cls}" data-loop aria-hidden="true"></canvas>`
 const faq = (list) => `<div class="faq">${list.map(([q, a]) => `<details name="faq"><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}</div>`
-// The section under the hero: [id, name, text, link, button, picture, picture description].
-const planning = [
-  ['home', 'My home', 'We plan it, wire it, install it and show the whole family how to use it.', 'homes/', 'See home automation', 'rooms/home-lounge', 'Living room with warm lighting, curtains and a smart lock on the front door'],
-  ['hotel', 'My hotel', 'Card locks, door panels, lighting and room controls that guests understand at once.', 'business/', 'See hotel supply', 'rooms/hotel-corridor', 'Hotel corridor with a smart lock on every room door'],
-  ['building', 'My building project', 'Smart-ready flats for builders and developers, with one kit repeated on every floor.', 'business/', 'See project supply', 'rooms/apartment-tower', 'Apartment tower at dusk with warm light in the flats'],
-]
-const plan = (r) => `<section class="wrap band plan" data-plan><h2>What are you planning?</h2>
-  <div class="plan-stage"><div class="plan-pics">${planning.map((p, i) => `<div data-pic="${p[0]}"${i ? '' : ' class="on"'}>${img(r, p[5], p[6], 1600, 900)}</div>`).join('')}</div>
-  <div class="plan-names">${planning.map((p, i) => `<div${i ? '' : ' class="on"'}><button aria-pressed="${!i}" data-plan-for="${p[0]}">${p[1]}</button><div class="plan-more"><div><p>${p[2]}</p><a class="btn go" href="${r}${p[3]}">${p[4]}</a></div></div></div>`).join('')}</div></div></section>`
+// The section under the hero: the home picture slides apart like two doors, and the business picture is behind it.
+const doors = (r) => `<section class="doors" data-doors><div class="doors-pin"><div class="doors-stage">
+  <div class="behind">${img(r, 'rooms/hotel-corridor', 'Hotel corridor with a smart lock on every room door', 1600, 900)}</div>
+  <div class="leaf left">${img(r, 'rooms/home-lounge', 'Living room with warm lighting, curtains and a smart lock on the front door', 1600, 900)}</div><div class="leaf right" aria-hidden="true">${img(r, 'rooms/home-lounge', '', 1600, 900)}</div>
+  <div class="doors-text" data-at="0"><h2>One home</h2><p>We plan it, wire it, install it and show the whole family how to use it.</p><a class="btn go" href="${r}homes/">See home automation</a></div>
+  <div class="doors-text" data-at="1"><h2>Or a hundred doors</h2><p>Switches, locks, lighting and controls for builders, hotels, designers and dealers.</p><a class="btn go" href="${r}business/">See business supply</a></div>
+</div></div></section>`
 const cta = (r, title, text, kind = 'home') => `
 <section class="cta"><div class="wrap">${loop('cta-loop')}
 <h2>${title}</h2><p>${text}</p>
@@ -29,15 +27,16 @@ const cta = (r, title, text, kind = 'home') => `
 const studioLinks = (r) => [['switches', 'Touch switches', 'Pick the size, layout, glass and bezel.'], ['curtains', 'Curtain motor', 'Open and close it, or look inside the track.'], ['infrared', 'IR remote', 'Take it apart, then try the AC controls.']]
   .map(([id, n, t]) => `<a class="model" href="${r}studio/?tab=${id}"><img src="${r}assets/3d/previews/${id}.webp" alt="3D model of the ${n.toLowerCase()}" width="720" height="560" loading="lazy" decoding="async"><strong>${n}</strong><span>${t}</span></a>`).join('')
 
-const serviceRows = [
-  ['Lighting and switches', 'Touch panels, dimmers and lighting scenes. Set the mood for dinner, or switch off a whole floor on your way out.', 'products/touch-switches', 'products/?c=Switches', 'See switches'],
-  ['Curtains and blinds', 'Quiet motors that open with the sunrise, or close from the sofa when the film starts.', 'products/curtain-motor', 'products/?c=Curtains', 'See curtain motors'],
-  ['Cooling and entertainment', 'One small remote on the network runs the AC, fan, TV and music you already own.', 'products/ir-remote', 'studio/?tab=infrared', 'Try the remote in 3D'],
-  ['Locks, doorbells and cameras', 'Open with a fingerprint, see who is outside and check the driveway from anywhere.', 'products/door-lock', 'products/?c=Security', 'See security'],
-  ['Sensors and safety', 'Lights that follow you, and early warnings for gas, smoke and water leaks.', 'products/sensors', 'products/?c=Sensors', 'See sensors'],
-  ['Electrical work and Wi-Fi', 'Wiring, sockets, distribution boards and network points, planned before the interiors go in.', 'products/gateway', 'contact/', 'Discuss your wiring'],
+// The Solutions section from GNL's earlier page: [name, text, link, link text, icon path].
+const solutions = [
+  ['Lighting & switches', 'Set the brightness for dinner or switch off an entire room as you leave.', 'studio/?tab=switches', 'Configure switches', 'M9 18v-2C-2 6 10-2 17 5q5 5-2 11v2zM10 22h4M12 18v-7m-2-1 2 1 2-1'],
+  ['Motorised curtains', 'Wake up to daylight or close the curtains from the sofa with a single tap.', 'studio/?tab=curtains', 'Try the curtains', 'M2 3h20M3 3v18h5l-1-7q4-4 4-11m10 0v18h-5l1-7q-4-4-4-11M3 14h4m10 0h4'],
+  ['Climate & entertainment', 'See how an IR blaster can control compatible ACs, fans and TVs from one app.', 'studio/?tab=infrared', 'Try the remote', 'M2 4h20v10H2zM5 11h14M7 16q0 4-4 4m9-4v6m5-6q0 4 4 4'],
+  ['Electrical work', 'Plan wiring, sockets, distribution boards and lighting points before the interiors go in.', 'contact/?topic=Wiring+and+Wi-Fi', 'Discuss wiring', 'M13 2 4 14h7l-1 8 10-13h-8z'],
+  ['Security & access', 'Choose smart door locks, video door phones and CCTV coverage for your entrances.', 'contact/?topic=Locks+and+cameras', 'Plan security', 'M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4M12 14v3'],
+  ['Wi-Fi & networking', 'Plan wired access points for a consistent connection across rooms and floors.', 'contact/?topic=Wiring+and+Wi-Fi', 'Plan my network', 'M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-4 8 0M11 20h2'],
 ]
-
+const line = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
 export const pages = [
 { slug: '', nav: 'Home', tone: 'dark', title: 'Smart Home Automation & AI Voice Control in Chennai | GNL', desc: 'GNL designs, wires and installs AI voice-controlled homes in Chennai, and supplies smart switches, locks, curtains and lighting to businesses. Book a free consultation.',
 body: (r) => `
@@ -64,14 +63,11 @@ body: (r) => `
   </div>
 </section>
 
-${plan(r)}
+${doors(r)}
 
-<section class="wrap band what" data-rows>
-  <h2>One team, from the first wire to the first word</h2>
-  <div class="what-grid">
-    <figure>${serviceRows.map((s, i) => img(r, s[2], '', 900, 700, `loading="lazy" ${i ? '' : 'class="on"'}`)).join('')}</figure>
-    <div class="rows">${serviceRows.map((s, i) => `<details name="what"${i ? '' : ' open'}><summary>${s[0]}${icon('plus')}</summary><div><p>${s[1]}</p><a class="link" href="${r}${s[3]}">${s[4]}</a></div></details>`).join('')}</div>
-  </div>
+<section class="wrap band solutions" id="solutions">
+  <div class="head"><div><p class="kicker">What we do</p><h2>One team for wiring and automation.</h2></div><p>Building a new home or upgrading a few rooms? We plan the electrical work around how you live, from switch positions to the routines you want to automate.</p></div>
+  <ul>${solutions.map(([name, text, to, action, d]) => `<li>${line(d)}<h3>${esc(name)}</h3><p>${text}</p><a href="${r}${to}">${action}${line('M5 19 19 5H6M19 5v13')}</a></li>`).join('')}</ul>
 </section>
 
 <section class="ai-strip"><div class="wrap">

@@ -43,6 +43,7 @@ export function estimate(el) {
 export function planner(f) {
   const p = new URLSearchParams(location.search), pick = (n) => [...f.querySelectorAll(`[name="${n}"]:checked`)].map((i) => i.value).join(', '), $ = (s) => f.querySelector(s)
   if (p.get('for') === 'business') $('[name=for][value=business]').checked = true
+  f.querySelectorAll('[name=topic]').forEach((t) => { if (t.value === p.get('topic')) t.checked = true }) // links such as "Plan security" tick their topic
   if (p.get('plan')) f.note.value = 'I would like to start with: ' + p.get('plan') + '.'
   try { f.qty.value = sessionStorage.getItem('gnl-units') || '' } catch {}
   const side = () => f.querySelectorAll('[data-for]').forEach((d) => (d.hidden = d.dataset.for !== pick('for')))
