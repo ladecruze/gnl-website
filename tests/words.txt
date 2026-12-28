@@ -34,3 +34,6 @@ Zigbee
 Downlights
 Dimmable
 ACs
+BMS
+Optimize
+EB

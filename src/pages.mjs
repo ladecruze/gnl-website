@@ -70,14 +70,11 @@ ${doors(r)}
   <ul>${solutions.map(([name, text, to, action, d]) => `<li>${line(d)}<h3>${esc(name)}</h3><p>${text}</p><a href="${r}${to}">${action}${line('M5 19 19 5H6M19 5v13')}</a></li>`).join('')}</ul>
 </section>
 
-<section class="ai-strip"><div class="wrap">
-  <h2>AI first, people always</h2>
-  <div class="ai-cols">
-    <p><strong>It understands you.</strong> Speak the way you normally do. Alexa, Google and Siri work out what you mean and pass it to the house.</p>
-    <p><strong>It notices things.</strong> Sensors know a room is occupied, and the doorbell can tell a person from passing movement.</p>
-    <p><strong>We stay close.</strong> A real team in Chennai sets it up, teaches your family and picks up the phone afterwards.</p>
-  </div>
-  <a class="btn go" href="${r}voice/">See how voice and AI work</a>
+<section class="energy" data-energy><div class="wrap">
+  <div><p class="energy-tag">Building Management System (BMS)</p><h2>Reduce Electricity Bills by Up to <span>30%</span></h2>
+    <p class="energy-text">Optimize residential power consumption with our energy-efficient building management systems, smart relays, and automated load control to lower monthly EB bills.</p>
+    <a class="energy-btn" href="${r}contact/?plan=an+energy+audit">Get Energy Audit</a></div>
+  <div class="meter"><p class="meter-top">Real-Time Energy Efficiency Report<i></i></p><p class="meter-value">-<span data-count-to="30">30</span>%</p><p class="meter-label">Lower Power Bills, Higher Performance</p><div class="meter-track"><div></div></div></div>
 </div></section>
 
 <section class="wrap band studio-teaser">

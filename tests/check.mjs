@@ -152,6 +152,20 @@ const checks = {
     }
   },
 
+  async energy(t) {
+    // The saving counts up from 0 to 30 when it is seen, and the button starts an energy audit enquiry.
+    await Promise.all([[1440, 900], [390, 844], [820, 1100]].map(async ([width, height]) => {
+      const page = await open(t, { viewport: { width, height } }), read = () => page.locator('[data-count-to]').textContent()
+      t.ok(await read() === '0', `waits at 0 at ${width}`)
+      await page.locator('.meter').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(700)
+      const mid = +await read(); t.ok(mid > 0 && mid < 30, `is counting at ${width}: ${mid}`)
+      await page.waitForTimeout(2400); t.ok(await read() === '30', `ends at 30 at ${width}`)
+      const share = await page.evaluate(() => document.querySelector('.meter-track div').offsetWidth / document.querySelector('.meter-track').offsetWidth); t.ok(Math.abs(share - .7) < .02, `bar fills at ${width}: ${share}`)
+      await page.click('.energy-btn'); await page.waitForURL(/contact/); await page.waitForTimeout(500); t.ok((await page.locator('[name=note]').inputValue()).includes('an energy audit'), 'the enquiry mentions the energy audit')
+    }))
+    const still = await open(t, { ...DESKTOP, reducedMotion: 'reduce' }); t.ok(await still.locator('[data-count-to]').textContent() === '30', 'shows 30 at once without motion')
+  },
+
   async images(t) {
     await Promise.all([DESKTOP, PHONE].map(async (size) => {
       const page = await open(t, size)

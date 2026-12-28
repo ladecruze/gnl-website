@@ -121,9 +121,18 @@ details summary .ico{transition:transform .4s var(--out)}details[open] summary .
 .faq p{padding:0 40px 24px 0;color:var(--soft)}
 
 /* ai strip */
-.ai-strip{background:var(--mint);padding-block:var(--gap)}
-.ai-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,64px);margin:44px 0 40px;font-size:1.1rem}
-.ai-cols strong{display:block;font-weight:600}
+/* energy: the slide from GNL's earlier home page, same colours, sizes and count-up */
+.energy{overflow:clip;padding-block:100px;background:#0f172a;color:#fff}.energy .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+.energy-tag{margin-bottom:20px;font-weight:700;font-size:13px;line-height:1.6;text-transform:uppercase;color:#25d366}
+.energy h2{margin-bottom:25px;font:700 32px/1.2 Geist,sans-serif;letter-spacing:0}.energy h2 span{color:#25d366}
+.energy-text{max-width:660px;margin-bottom:40px;font-size:16px;line-height:1.7;color:#a0a5b0}
+.energy-btn{display:inline-block;padding:16px 38px;border-radius:4px;background:#25d366;color:#0b0d12;font-weight:700;font-size:13.5px;text-transform:uppercase;text-decoration:none;box-shadow:0 4px 14px #25d36633;transition:background .3s,transform .3s}.energy-btn:hover{background:#20ba5a;transform:translateY(-2px)}
+.meter{position:relative;justify-self:end;width:100%;max-width:420px;padding:40px;border:1px solid #ffffff0d;border-radius:8px;background:#08090d;box-shadow:0 25px 50px #0006}
+.meter::before{content:"";position:absolute;top:-30px;right:-30px;width:180px;height:180px;background:radial-gradient(circle,#25d3661f 0,#0000 70%);pointer-events:none}
+.meter-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;font-size:11px;text-transform:uppercase;color:#858c9b}
+.meter-top i{width:8px;height:8px;border-radius:50%;background:#25d366;animation:meter 2s infinite ease-in-out}@keyframes meter{0%,100%{opacity:.6;box-shadow:0 0 6px #25d366}50%{opacity:1;box-shadow:0 0 14px #25d366}}
+.meter-value{margin-bottom:12px;font-size:68px;font-weight:800;line-height:1;color:#25d366}.meter-label{margin-bottom:25px;font-size:15px;font-weight:600}
+.meter-track{height:6px;border-radius:10px;overflow:hidden;background:#ffffff0a}.meter-track div{width:70%;height:100%;border-radius:10px;background:#25d366;box-shadow:0 0 12px #25d36666;transition:width 1.8s cubic-bezier(.22,1,.36,1)}.meter.wait .meter-track div{width:0;transition:none}
 .head{display:grid;grid-template-columns:1.1fr 1fr;gap:20px clamp(32px,6vw,100px);align-items:end;margin-bottom:clamp(32px,5vw,64px)}
 .head p{color:var(--soft);font-size:1.1rem}
 
@@ -321,6 +330,7 @@ legend{font-weight:560;margin-bottom:12px;padding:0}
   .foot-top{grid-template-columns:auto 1fr}.foot-contact{grid-column:2}
 }
 @media(max-width:760px){
+  .energy{padding-block:72px}.energy .wrap{grid-template-columns:minmax(0,1fr);gap:48px}.meter{justify-self:start;padding:32px 28px}
   body{font-size:16.5px}
   .bar .wrap{height:70px}.logo img{height:48px}
   .rooms-bg img{object-position:50% 30%}
@@ -332,9 +342,9 @@ legend{font-weight:560;margin-bottom:12px;padding:0}
   .readout{grid-template-columns:1fr 1fr;gap:8px 16px}
   .doors{height:210vh;height:210svh}.doors-pin{padding:84px 0 16px}.doors-stage{border-radius:28px}.leaf img{object-position:73% 50%}.behind img{object-position:43% 50%}
   .behind::after,.leaf::after{background:linear-gradient(0deg,#0c1625f5 0,#0c1625c9 34%,#0c162500 66%)}
-  .head,.ai-cols,.two,.split,.biz-top,.est-grid,.contact,.does,.who [role=tabpanel]{grid-template-columns:minmax(0,1fr)}
+  .head,.two,.split,.biz-top,.est-grid,.contact,.does,.who [role=tabpanel]{grid-template-columns:minmax(0,1fr)}
   .solutions ul{grid-template-columns:1fr}.solutions li{display:grid;grid-template-columns:32px 1fr;gap:0 18px;padding:24px 0 14px}.solutions li>.ico{width:30px;height:30px;margin:0}.solutions li p,.solutions a{grid-column:2}.solutions li p{margin:6px 0 4px}
-  .ai-cols{margin:28px 0 30px}.models{grid-template-columns:1fr;gap:34px}.model img{height:260px}
+  .models{grid-template-columns:1fr;gap:34px}.model img{height:260px}
   .quotes figure{flex-basis:100%}
   .cta-loop{position:relative;right:0;top:0;translate:none;width:200px;height:106px;margin:0 0 18px -8px}.cta .btn{width:100%}
   .foot-top{grid-template-columns:1fr;gap:30px}.foot-contact{grid-column:auto}.foot-contact a{overflow-wrap:anywhere}.foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}

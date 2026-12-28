@@ -5,6 +5,7 @@ import { shop, estimate, planner, count, onList } from './enquiry.js'
 import { studio } from './studio.js'
 import { tabs } from './tabs.js'
 import { doors } from './doors.js'
+import { energy } from './energy.js'
 
 const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)]
 const body = document.body, bar = $('.bar'), burger = $('.burger'), main = $('#main')
@@ -20,7 +21,7 @@ function mount() {
   all('img[loading=lazy]').forEach((i) => { if (!i.complete || !i.naturalWidth) i.src = i.src })
   mountLoops(document)
   const use = (sel, f) => all(sel, main).forEach((el) => { const c = f(el); if (typeof c === 'function') clean.push(c) })
-  use('[data-hero]', hero); use('[data-house]', explorer); use('[data-day]', day); use('[data-doors]', doors); use('[data-shop]', shop); use('[data-estimate]', estimate)
+  use('[data-hero]', hero); use('[data-house]', explorer); use('[data-day]', day); use('[data-doors]', doors); use('[data-energy]', energy); use('[data-shop]', shop); use('[data-estimate]', estimate)
   use('[data-planner]', planner); use('[data-studio]', studio); use('[data-tabs]', (el) => { tabs(el, (b) => all('[role=tabpanel]', el).forEach((p) => (p.hidden = p.id !== b.getAttribute('aria-controls')))) })
   use('[data-quotes]', (el) => { const go = (n) => el.scrollBy({ left: n * el.firstElementChild.offsetWidth, behavior: 'smooth' }); $('[data-prev]', main).onclick = () => go(-1); $('[data-next]', main).onclick = () => go(1) })
   // details[name] exclusivity for browsers that do not support it yet
