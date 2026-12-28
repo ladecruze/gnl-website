@@ -96,7 +96,7 @@ body: (r) => `
 
 <section class="wrap band"><div class="head"><h2>New walls or old, both work</h2><p>We automate homes under construction and homes people already live in. The difference is where the electronics go.</p></div>
 <div class="two">
-  <article>${img(r, 'products/titan-switch', 'Brushed metal modular switch panel', 855, 360)}<h3>Building or renovating</h3><p>We join your architect and electrician early. Wiring, switch heights, curtain pockets, camera points and Wi-Fi are drawn before plastering starts, so nothing is patched in later.</p></article>
+  <article>${img(r, 'products/luxeray-switch', 'LuxeRay glass switch panel with a built-in touch screen', 1200, 900)}<h3>Building or renovating</h3><p>We join your architect and electrician early. Wiring, switch heights, curtain pockets, camera points and Wi-Fi are drawn before plastering starts, so nothing is patched in later.</p></article>
   <article>${img(r, 'products/retrofit-modules', 'Two small smart modules that fit behind a wall switch', 900, 832)}<h3>Already living there</h3><p>Small nodes slip in behind the switches you have. The walls and main wiring stay as they are, and you can begin with a single room.</p></article>
 </div></section>
 
