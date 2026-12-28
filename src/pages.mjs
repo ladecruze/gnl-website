@@ -75,10 +75,14 @@ ${doors(r)}
   <div class="meter"><p class="meter-top">Real-Time Energy Efficiency Report<i></i></p><p class="meter-value">-<span data-count-to="30">30</span>%</p><p class="meter-label">Lower Power Bills, Higher Performance</p><div class="meter-track"><div></div></div></div>
 </div></section>
 
-<section class="voices"><div class="wrap">
-  <h2>From homes we have worked on</h2>
-  <div class="quotes" data-quotes tabindex="0" role="group" aria-label="Customer reviews">${reviews.map(([q, n, w]) => `<figure><blockquote>${esc(q)}</blockquote><figcaption><strong>${esc(n)}</strong>${esc(w)}</figcaption></figure>`).join('')}</div>
-  <div class="quote-nav"><button data-prev aria-label="Previous review">${icon('left')}</button><button data-next aria-label="Next review">${icon('right')}</button><span>30+ smart homes completed</span></div>
+<section class="voices" data-reviews><div class="wrap">
+  <h2>What Chennai Homeowners Say About Us</h2>
+  <div class="rv" role="group" aria-roledescription="carousel" aria-label="Customer reviews">
+    <button data-prev aria-label="Previous review">${icon('left')}</button>
+    <div class="rv-view">${reviews.map(([q, n, w]) => `<figure><blockquote>${esc(q)}</blockquote><figcaption><strong>${esc(n)}</strong><span>${esc(w)}</span><span class="stars" role="img" aria-label="5 stars">★★★★★</span></figcaption></figure>`).join('')}</div>
+    <button data-next aria-label="Next review">${icon('right')}</button>
+    <p class="rv-count" aria-live="polite"></p>
+  </div>
 </div></section>
 ${cta(r, 'Tell us about your place', 'Share a floor plan or a few photos. We will tell you what is possible and what we need to check on site. The first consultation is free.')}` },
 

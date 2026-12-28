@@ -166,6 +166,22 @@ const checks = {
     const still = await open(t, { ...DESKTOP, reducedMotion: 'reduce' }); t.ok(await still.locator('[data-count-to]').textContent() === '30', 'shows 30 at once without motion')
   },
 
+  async reviews(t) {
+    // Both arrows move the reviews, all five can be read, and nothing covers the arrows or the review.
+    await Promise.all([[1440, 900], [390, 844], [360, 640], [820, 1100], [2560, 1300]].map(async ([width, height]) => {
+      const page = await open(t, { viewport: { width, height }, hasTouch: width < 900 }), seen = new Set(), front = page.locator('.rv [data-at="0"]')
+      await page.locator('.rv').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      for (const [arrow, times] of [['next', 5], ['prev', 2]]) for (let k = 0; k < times; k++) {
+        await page.locator(`.rv [data-${arrow}]`).click(); await page.waitForTimeout(720); seen.add(await front.locator('strong').textContent())
+        const r = await front.evaluate((f) => { const b = f.getBoundingClientRect(), q = f.querySelector('blockquote'); return { wide: b.left < 0 || b.right > innerWidth, cut: q.scrollHeight > q.clientHeight + 8 } })
+        t.ok(!r.wide && !r.cut, `review fits at ${width}`)
+      }
+      t.ok(seen.size === 5, `${seen.size} of 5 reviews seen at ${width}`); t.ok((await page.locator('.rv-count').textContent()) === '4 of 5', `count is right at ${width}`)
+      const ends = await page.evaluate(() => ['prev', 'next'].map((k) => { const b = document.querySelector(`.rv [data-${k}]`).getBoundingClientRect(), w = document.querySelector('.rv').getBoundingClientRect(); return Math.round(k === 'prev' ? b.left - w.left : w.right - b.right) })); t.ok(ends.every((e) => e === 0), `arrows at both ends at ${width}: ${ends}`)
+      await page.keyboard.press('ArrowRight'); t.ok((await page.locator('.rv-count').textContent()) === '5 of 5', `arrow keys work at ${width}`)
+    }))
+  },
+
   async images(t) {
     await Promise.all([DESKTOP, PHONE].map(async (size) => {
       const page = await open(t, size)
